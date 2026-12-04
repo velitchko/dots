@@ -53,16 +53,23 @@ View {
 
         // avatar · time · date/weather — centred as one group
         Row {
+            id: head
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
-            Avatar { size: 40; anchors.verticalCenter: parent.verticalCenter }
-            Label { text: Time.time; size: Theme.fontBig; font.bold: true; anchors.verticalCenter: parent.verticalCenter }
+            Avatar { id: headAvatar; size: 40; anchors.verticalCenter: parent.verticalCenter }
+            Label { id: headClock; text: Time.time; size: Theme.fontBig; font.bold: true; anchors.verticalCenter: parent.verticalCenter }
             Column {
+                // Whatever the avatar and clock leave of the fixed view width.
+                // Without the cap a long place name (wttr.in's nearest_area can
+                // be a whole district name) widens the row past the view and
+                // gets clipped on both sides; capped, the label elides instead.
+                readonly property real room: col.width - headAvatar.width - headClock.implicitWidth - 2 * head.spacing
                 anchors.verticalCenter: parent.verticalCenter
-                Label { text: `${User.name} · ${Time.dateLong}`; color: Theme.subtext; size: Theme.fontSmall }
+                Label { text: `${User.name} · ${Time.dateLong}`; width: Math.min(implicitWidth, parent.room); color: Theme.subtext; size: Theme.fontSmall }
                 Label {
                     visible: Weather.ok
                     text: `${Weather.icon} ${Weather.temp} ${Weather.desc}${Weather.area ? " · " + Weather.area : ""}`
+                    width: Math.min(implicitWidth, parent.room)
                     color: Theme.yellow
                     size: Theme.fontSmall
                 }

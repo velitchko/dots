@@ -70,10 +70,12 @@ PanelBase {
                 spacing: 6
                 Row {
                     spacing: 10
-                    Glyph { text: Weather.icon; size: 26; color: Theme.yellow }
+                    Glyph { id: wGlyph; text: Weather.icon; size: 26; color: Theme.yellow }
                     Column {
-                        Label { text: `${Weather.temp}  ${Weather.desc}`; font.bold: true }
-                        Label { text: `Feels ${Weather.feels} · ${Weather.area}`; color: Theme.subtext; size: Theme.fontSmall }
+                        // capped so a long place name elides inside the card
+                        readonly property real room: wcol.width - wGlyph.width - 10
+                        Label { text: `${Weather.temp}  ${Weather.desc}`; width: Math.min(implicitWidth, parent.room); font.bold: true }
+                        Label { text: `Feels ${Weather.feels} · ${Weather.area}`; width: Math.min(implicitWidth, parent.room); color: Theme.subtext; size: Theme.fontSmall }
                     }
                 }
                 Row {
