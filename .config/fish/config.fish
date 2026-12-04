@@ -2,7 +2,7 @@
 # Fish — default interactive shell (end-4-style experience, written from scratch).
 # Bash stays installed as the recovery shell (SUPER+SHIFT+Return → kitty bash --norc).
 
-fish_add_path -g ~/.local/bin
+# PATH (~/.local/bin, npm, pnpm, cargo, go, …): conf.d/paths.fish
 
 if status is-interactive
     set -g fish_greeting                      # no greeting
