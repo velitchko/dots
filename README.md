@@ -227,6 +227,7 @@ After pulling changes that add files to the island: `~/.config/hypr/scripts/isla
 | Translation error | `translate.sh repair`, or `translate.sh add <pair>` |
 | OnlyOffice has transparent margins | `~/.config/hypr/scripts/theme.sh apply`, then restart OnlyOffice |
 | Fish broken | `SUPER+SHIFT+Return` opens plain bash; `chsh -s /usr/bin/bash` to switch back |
+| `pi` / an npm CLI is "unknown command" | `~/Scripts/tool-paths.sh` shows where each tool resolves and where a missing one is; open a new terminal after `--apply-config` (PATH: `.config/fish/conf.d/paths.fish`) |
 | Fingerprint isn't offered on the lock | `~/Scripts/fingerprint.sh status` (needs fprintd + an enrolled finger); then lock again |
 | External monitor brightness doesn't change | `~/Scripts/ddc-brightness.sh test` (needs `ddcutil` installed and the udev rule set up first); if it finds nothing, the monitor likely doesn't support DDC/CI |
 | Mic halo doesn't pulse | It needs `cava` and runs only while an app uses the mic and it isn't muted |

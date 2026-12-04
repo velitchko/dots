@@ -81,6 +81,7 @@ Every script lives in one place, `~/Scripts` (a symlink to this repo's `scripts/
 | `~/Scripts/root-prompt.sh` | `install` / `remove` (sudo): the themed Starship prompt in root shells (`sudo -i`, `sudo -s`), root shown as a red pill. Copies the config (root must not read a file your user can edit); re-run after a theme change |
 | `~/Scripts/ddc-brightness.sh` | `test` (list DDC-capable displays), `install` / `uninstall` (sudo): udev rule so the brightness slider can also reach external monitors |
 | `~/Scripts/gen-shortcuts.sh` | Rebuild `docs/SHORTCUTS.md` from `keybinds.lua` |
+| `~/Scripts/tool-paths.sh` | Where node, npm, nvm, python, pip, uv, pi, gh, docker… (and claude/codex if installed) resolve in a fresh fish, with versions; names the folder of a tool that's installed but not on PATH. `tool-paths.sh <tool>…` checks only those. PATH itself comes from `.config/fish/conf.d/paths.fish` |
 
 ## How config deployment works
 
