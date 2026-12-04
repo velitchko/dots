@@ -72,6 +72,7 @@ PanelWindow {
         Region { item: vpnBtn }
         Region { item: gearBtn }
         Region { item: timerPill }
+        Region { item: kbPill }
         Region { item: bellBtn }
         Region { item: privacyPill }
         Region { item: updatesPill }
@@ -179,6 +180,24 @@ PanelWindow {
             }
         }
         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: IslandState.openPanel("timer") }
+    }
+    // Keyboard layout ("US" / "BG" / "DE"): left of the gear (or of the
+    // countdown while one runs). Only with more than one layout configured;
+    // click cycles like ALT+SHIFT / SUPER+ALT+K.
+    Rectangle {
+        id: kbPill
+        y: 0
+        x: Math.max(0, (timerPill.on ? timerPill.x : gearBtn.x) - width - 8)
+        height: Theme.islandHeight
+        width: Math.max(height, kbLabel.implicitWidth + 20)
+        radius: height / 2
+        color: kma.containsMouse ? Qt.tint(Theme.island, Theme.a(Theme.text, 0.08)) : Theme.island
+        border.width: pill.border.width
+        border.color: Theme.a(Theme.text, kma.containsMouse ? 0.14 : 0.06)
+        visible: Keyboard.multi
+        Label { id: kbLabel; anchors.centerIn: parent; text: Keyboard.code; size: Theme.fontSmall; font.bold: true }
+        MouseArea { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Keyboard.next() }
+        Hint { visible: kma.containsMouse; text: Keyboard.keymap + " — click, ALT+SHIFT or SUPER+ALT+K to switch" }
     }
     SideButton {
         id: bellBtn

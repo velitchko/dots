@@ -3,10 +3,13 @@
 
 hl.config({
     input = {
-        kb_layout    = "us",
-        kb_variant   = "",
+        -- US, Bulgarian (phonetic) and German. ALT+SHIFT cycles them inside
+        -- xkb itself (works everywhere, even with no bind registered); SUPER+ALT+K
+        -- and a click on the island's layout pill do the same via hyprctl.
+        kb_layout    = "us,bg,de",
+        kb_variant   = ",phonetic,",
         kb_model     = "",
-        kb_options   = "",
+        kb_options   = "grp:alt_shift_toggle",
         kb_rules     = "",
         follow_mouse = 1,
         sensitivity  = 0,

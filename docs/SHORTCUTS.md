@@ -45,6 +45,7 @@
 
 | Keys | Action |
 | --- | --- |
+| `SUPER + ALT + K` | Next keyboard layout (also ALT+SHIFT) |
 | `SUPER + SHIFT + S` | Screenshot region → clipboard + file |
 | `Print` | Screenshot screen → clipboard + file |
 | `SUPER + SHIFT + C` | Color picker → clipboard |

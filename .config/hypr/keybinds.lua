@@ -59,6 +59,9 @@ add { group = "Apps", keys = "SUPER + O",              exec = apps.obsidian, des
 add { group = "Apps", keys = "CTRL + SHIFT + Escape",  exec = apps.taskmgr,  desc = "Task manager (htop)" }
 add { group = "Apps", keys = "SUPER + SHIFT + Space",  exec = apps.launcher, desc = "App launcher: fuzzel (always available)" }
 
+-- Keyboard layout (us · bg phonetic · de, see input.lua). ALT+SHIFT does the same in xkb.
+add { group = "Utilities", keys = "SUPER + ALT + K", exec = "hyprctl switchxkblayout all next", desc = "Next keyboard layout (also ALT+SHIFT)" }
+
 -- Island (Quickshell) — each falls back when the island is not running --------
 add { group = "Island", keys = "SUPER + R",         exec = island("open launcher", "fuzzel"), desc = "Launcher (fallback: fuzzel)" }
 -- Tap SUPER alone (end-4 style): fires on release, and Hyprland skips it if another key was pressed meanwhile.
