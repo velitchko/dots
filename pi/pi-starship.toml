@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# pi's footer (@narumitw/pi-starship), styled like the shell prompt
+# (.config/starship.toml): rounded pills for model and directory, git beside them,
+# usage on the right. Only pi:<role> colours, so it follows the "kessel" pi
+# theme that scripts/desktop/theme.sh generates from the desktop theme (live on
+# a wallpaper / mode switch). Linked to ~/.pi/agent/pi-starship.toml by install.sh.
+# Glyphs (Nerd Font, checked against glyphnames.json): 󰚩 md-robot, 󰧑 md-brain,
+# 󰉋 md-folder, 󰘬 md-source_branch, 󰊚 md-gauge,  ple half circles.
+format = "$model$thinking $directory$git_branch$git_status$fill$activity$context$tokens$cost"
+
+[model]
+symbol = "󰚩"
+shorten_model = true
+truncation_length = 28
+# selectedBg is the primary container: dark on the accent in dark mode, light in light mode
+format = "[](fg:pi:accent)[$symbol $model](bold fg:pi:selectedBg bg:pi:accent)[](fg:pi:accent)"
+
+[thinking]
+symbol = "󰧑"
+format = " [$symbol $level]($style)"
+style = "fg:pi:thinkingMedium"
+style_off = "fg:pi:thinkingOff"
+style_minimal = "fg:pi:thinkingMinimal"
+style_low = "fg:pi:thinkingLow"
+style_medium = "fg:pi:thinkingMedium"
+style_high = "fg:pi:thinkingHigh"
+style_xhigh = "fg:pi:thinkingXhigh"
+style_max = "fg:pi:thinkingMax"
+
+[directory]
+truncation_length = 2
+truncation_symbol = "…/"
+home_symbol = "~"
+format = "[](fg:pi:selectedBg)[󰉋 $path](fg:pi:text bg:pi:selectedBg)[](fg:pi:selectedBg)"
+
+[git_branch]
+symbol = "󰘬"
+truncation_length = 16
+format = " [$symbol $branch](bold fg:pi:customMessageLabel)"
+
+[git_status]
+format = "( [$all_status$ahead_behind](bold fg:pi:accent))"
+
+[activity]
+format = "[$text ](fg:pi:muted)"
+
+[context]
+symbol = "󰊚"
+format = "[$symbol $percentage ]($style)"
+display = [
+  { threshold = 0, style = "fg:pi:muted", hidden = false },
+  { threshold = 50, style = "fg:pi:warning", hidden = false },
+  { threshold = 80, style = "bold fg:pi:error", hidden = false },
+]
+
+[tokens]
+format = "[↑$input ↓$output ](fg:pi:dim)"
+
+[cost]
+# hidden while free (local models); warning from $1, error from $5
+format = "[\\$$cost( $subscription) ]($style)"
+display = [
+  { threshold = 0, style = "fg:pi:muted", hidden = true },
+  { threshold = 0.01, style = "fg:pi:muted", hidden = false },
+  { threshold = 1, style = "fg:pi:warning", hidden = false },
+  { threshold = 5, style = "bold fg:pi:error", hidden = false },
+]

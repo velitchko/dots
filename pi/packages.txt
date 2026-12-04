@@ -5,4 +5,6 @@
 # pi-mcp-adapter would switch the built-in off.
 npm:pi-web-access@0.48.0         # web search, URL fetch, GitHub clone, PDF (Claude Code WebSearch/WebFetch)
 npm:pi-subagents@0.90.0          # subagent tool: single, chain, parallel (Claude Code Task)
+npm:@narumitw/pi-starship@0.69.0        # footer, Starship-style: pi/pi-starship.toml (linked), colours follow the kessel theme
+npm:@plannotator/pi-extension@0.29.18   # plan review in the browser: annotate/approve plans (/plannotator-*)
 kessel                           # ./kessel: plan mode, todos, questions, permission gate, Ollama, /commit /review /init

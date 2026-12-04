@@ -36,7 +36,7 @@ Personal Arch Linux + **Hyprland (Lua config, 0.57+)** + **Quickshell** desktop 
 5. **No secrets** in the repo, logs or output.
 6. **Official repos first.** AUR only in `pkglist-aur.txt` (and `pkglist-dev-aur.txt`, which also needs `--with-aur`). No Flatpak/Snap. If a package has an undeclared runtime dependency, add it to `pkglist.txt` with a comment (example: `gtk4-layer-shell` for OmniGlyph).
 7. **Licensing:** respect upstream licenses. Brain_Shell is AGPL and must not be imported.
-8. **Don't edit generated files.** They live in `~/.local/state/kessel/theme/`, `~/.config/{btop,yazi,qt6ct}`, `~/.config/gtk-{3,4}.0/gtk.css`, `kdeglobals`. Change `theme.sh` instead.
+8. **Don't edit generated files.** They live in `~/.local/state/kessel/theme/`, `~/.config/{btop,yazi,qt6ct}`, `~/.config/gtk-{3,4}.0/gtk.css`, `kdeglobals`, `~/.pi/agent/themes/kessel.json`. Change `theme.sh` instead.
 
 ## How to validate (always, before committing)
 
