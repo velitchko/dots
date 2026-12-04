@@ -12,7 +12,8 @@ Personal Arch Linux + **Hyprland (Lua config, 0.57+)** + **Quickshell** desktop 
 | --- | --- |
 | `install.sh`, `installer/*.sh` | Idempotent installer: `common` (helpers, `run`/dry-run), `packages` (pacman/yay/laptop/translate), `config` (symlinks, backups, rollback, gsettings, theme init), `checks` |
 | `profiles/minimal.links` | **Which repo paths are linked where.** Add new config here, not by hand |
-| `pkglist.txt` · `pkglist-aur.txt` · `pkglist-laptop.txt` | Official · optional AUR (`--with-aur`) · laptop extras (`--with-laptop`). Every command the dots call must come from one of these |
+| `pkglist.txt` · `pkglist-aur.txt` · `pkglist-laptop.txt` · `pkglist-dev.txt` · `pkglist-dev-aur.txt` · `npm-dev.txt` | Official · optional AUR (`--with-aur`) · laptop extras (`--with-laptop`) · dev toolchain (`--with-dev`; its AUR part only with `--with-aur` too; npm CLIs go to `~/.local`, never sudo). Every command the dots call must come from one of these |
+| `pi/` | Pi coding agent (`--with-pi`): `packages.txt` = pinned pi packages, `kessel/` = our local pi package (extensions incl. vendored MIT pi examples, prompts). Loaded from the repo in place. Never put `~/.pi/agent/{auth,models}.json` here: they hold keys |
 | `.config/hypr/hyprland.lua` | Tiny loader. Modules: `monitors` `env` `general` `input` `workspaces` `exec` `keybinds` `custom` |
 | `.config/hypr/keybinds.lua` | **The single keybind registry** (data only). `lib/binder.lua` turns it into binds + the `SUPER+/` list + `docs/SHORTCUTS.md` |
 | `.config/hypr/lib/` | `safety.lua` (protected module loading, rescue binds), `binder.lua`, `floatmode.lua` |
@@ -23,7 +24,7 @@ Personal Arch Linux + **Hyprland (Lua config, 0.57+)** + **Quickshell** desktop 
 | `sddm-theme/kessel/` | Qt6 SDDM theme (installed by `scripts/sddm-theme.sh`, needs sudo) |
 | `scripts/` | `~/Scripts`, every script in one place. Top level = tools you run: install/update/uninstall/backup, `sddm-theme.sh`, `fingerprint.sh`, `root-prompt.sh`, `gen-shortcuts.sh`. `scripts/desktop/` = what binds and the island run: `island.sh`, `island-or.sh` (island IPC with fallback), `theme.sh` (**all theming**), `lock.sh`, `translate.sh`, `bt-pair.sh`, screenshot/clipboard/…, `scripts-index.sh` (feeds the Scripts tab of `SUPER+/`). **Each script's header comment is its documentation**: first line `name — purpose`, then indented `name args   what` usage lines; the Scripts tab is generated from them |
 | `services/` | **Future** systemd units. Nothing here is deployed or enabled |
-| `docs/` | `DESIGN.md` (decisions + why), `SHORTCUTS.md` (generated), `THEME.md`, `DESKTOP.md` (lock/login, scripts, deployment), `NEOVIM.md`, `screenshots/` (offscreen renders used by the README), `backlog/` |
+| `docs/` | `DESIGN.md` (decisions + why), `SHORTCUTS.md` (generated), `THEME.md`, `DESKTOP.md` (lock/login, scripts, deployment), `NEOVIM.md`, `PI.md` (pi agent setup), `screenshots/` (offscreen renders used by the README), `backlog/` |
 | `INSPIRATIONS.md` | Projects that informed the design |
 
 ## Ground rules
@@ -33,7 +34,7 @@ Personal Arch Linux + **Hyprland (Lua config, 0.57+)** + **Quickshell** desktop 
 3. **No services.** The installer never enables system/user services. Anything in `services/` is a future, explicit opt-in.
 4. **Back up before replacing.** Use the installer's link mechanism (it moves old files to `~/.local/state/dot-files/backups/<ts>/` and records a rollback manifest). Don't `cp`/`rm` over live config by hand.
 5. **No secrets** in the repo, logs or output.
-6. **Official repos first.** AUR only in `pkglist-aur.txt`. No Flatpak/Snap. If a package has an undeclared runtime dependency, add it to `pkglist.txt` with a comment (example: `gtk4-layer-shell` for OmniGlyph).
+6. **Official repos first.** AUR only in `pkglist-aur.txt` (and `pkglist-dev-aur.txt`, which also needs `--with-aur`). No Flatpak/Snap. If a package has an undeclared runtime dependency, add it to `pkglist.txt` with a comment (example: `gtk4-layer-shell` for OmniGlyph).
 7. **Licensing:** respect upstream licenses. Brain_Shell is AGPL and must not be imported.
 8. **Don't edit generated files.** They live in `~/.local/state/kessel/theme/`, `~/.config/{btop,yazi,qt6ct}`, `~/.config/gtk-{3,4}.0/gtk.css`, `kdeglobals`. Change `theme.sh` instead.
 

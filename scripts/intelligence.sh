@@ -3,7 +3,7 @@
 # ~/Scripts/intelligence.sh — local models (Ollama) for the AI chat (SUPER+I).
 #
 #   intelligence.sh status           package, service, API, pulled models, chat's model
-#   intelligence.sh setup [model]    install + start Ollama, pull a model (default qwen2.5:3b), point the chat at it (sudo)
+#   intelligence.sh setup [model]    install + start Ollama (32K context), pull a model (default qwen2.5:3b), point the chat at it (sudo)
 #   intelligence.sh pull <model>     pull another model and make it the chat's Ollama model
 #   …add --dry-run to setup / pull to only show what would happen
 #
@@ -59,6 +59,24 @@ start_service() {
     die "ollama.service started but $api doesn't answer: journalctl -u ollama -b"
 }
 
+# Ollama serves 4096 tokens of context by default, whatever the model supports:
+# far too little for agentic coding (pi), where the system prompt and tool
+# definitions alone take several thousand. A drop-in raises it for every client.
+# 32768 matches what pi/kessel/extensions/ollama.ts tells pi the window is.
+ctx_len=32768
+ctx_dropin=/etc/systemd/system/ollama.service.d/kessel-context.conf
+set_context() {
+    if grep -qx "Environment=OLLAMA_CONTEXT_LENGTH=$ctx_len" "$ctx_dropin" 2>/dev/null; then
+        ok "context length $ctx_len ($ctx_dropin)"; return 0
+    fi
+    info "context length → $ctx_len (systemd drop-in; remove the file to undo)"
+    run sudo mkdir -p "$(dirname "$ctx_dropin")"
+    if (( DRY_RUN )); then info "[dry-run] write $ctx_dropin"
+    else printf '[Service]\nEnvironment=OLLAMA_CONTEXT_LENGTH=%s\n' "$ctx_len" | sudo tee "$ctx_dropin" >/dev/null; fi
+    run sudo systemctl daemon-reload
+    if systemctl is-active ollama.service >/dev/null 2>&1; then run sudo systemctl restart ollama.service; fi
+}
+
 pull_model() {
     if ollama list 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -qxF "$1"; then ok "model $1 already pulled"
     else run ollama pull "$1"; fi
@@ -93,6 +111,8 @@ case "${1:-status}" in
         if [[ -n $g ]]; then
             if pacman -Qq "$g" >/dev/null 2>&1; then ok "$g installed"; else warn "$g missing (GPU detected): intelligence.sh setup"; fi
         else info "no GPU backend (CPU inference)"; fi
+        if grep -q OLLAMA_CONTEXT_LENGTH "$ctx_dropin" 2>/dev/null; then ok "context: $(sed -n 's/.*OLLAMA_CONTEXT_LENGTH=//p' "$ctx_dropin") tokens"
+        else warn "context: Ollama default (4096, too small for pi): intelligence.sh setup"; fi
         if systemctl is-active ollama.service >/dev/null 2>&1; then ok "ollama.service running"
         else warn "ollama.service not running: intelligence.sh setup"; fi
         if api_up; then
@@ -107,6 +127,7 @@ case "${1:-status}" in
         model="${2:-$default_model}"
         step "Ollama"
         install_pkgs
+        set_context
         start_service
         step "Model $model"
         pull_model "$model"

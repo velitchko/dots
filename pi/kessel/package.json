@@ -1,0 +1,22 @@
+{
+  "name": "kessel-pi",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kessel dots: pi extensions + prompts that bring it close to Claude Code / Codex",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": [
+      "./extensions/ollama.ts",
+      "./extensions/vendor/plan-mode/index.ts",
+      "./extensions/vendor/todo.ts",
+      "./extensions/vendor/questionnaire.ts",
+      "./extensions/vendor/permission-gate.ts",
+      "./extensions/vendor/protected-paths.ts",
+      "./extensions/vendor/git-checkpoint.ts",
+      "./extensions/notify.ts"
+    ],
+    "prompts": ["./prompts/*.md"]
+  }
+}

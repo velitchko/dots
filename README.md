@@ -61,6 +61,8 @@ Log out and back in once. Then see **Laptop** and **Translation** below if you w
 | `--with-laptop` | Bluetooth, power profiles, laptop audio firmware (see **Laptop**) |
 | `--with-translate` | Offline translation (see **Translation**) |
 | `--with-tex` | Full TeX Live for LaTeX in Neovim (~2.8 GB) |
+| `--with-dev` | Developer toolchain: Docker, nvm (+ fish wrapper), pnpm, tsc, pip, yq, httpie, gh, PostgreSQL, adb; netlify CLI (npm, into `~/.local`); Supabase CLI with `--with-aur` too. Services stay off: see the header of `pkglist-dev.txt` |
+| `--with-pi` | The [pi](https://pi.dev) coding agent set up close to Claude Code / Codex (see [`docs/PI.md`](docs/PI.md)) |
 | `--set-shell` | Make fish the login shell |
 | `--skip-packages` | Only config / extras, no package install |
 | `--rollback [ts]` | Undo a config deployment |
@@ -180,6 +182,7 @@ Enter copies the result. More languages: `translate.sh available`, then e.g. `tr
 | Pill | Shows | Click |
 | --- | --- | --- |
 | Countdown (left of ⚙) | time left of a running countdown; a pause icon while paused | opens the timer |
+| Keyboard layout (left of ⚙ / the countdown) | `US` · `BG` (phonetic) · `DE`, only with more than one layout | next layout (also `ALT+SHIFT`, `SUPER+ALT+K`) |
 | Privacy (red, right of 🔔) | mic, camera or screen in use; hover for which apps | **mic:** mute / unmute (grey crossed-out mic while muted; a red halo pulses while you talk). **camera:** jumps to the app using it (a webcam can't be muted, turn it off there) |
 | Updates | number of pending package updates | runs the update in a terminal |
 
