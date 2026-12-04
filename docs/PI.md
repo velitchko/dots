@@ -20,7 +20,6 @@ pi                                  # /model → ollama/<model> or a provider af
 | MCP | built into pi (`pi mcp add …`, `/mcp`) | MCP servers |
 | `pi-web-access` | `pi/packages.txt` | WebSearch / WebFetch |
 | `pi-subagents` | `pi/packages.txt` | Task (subagents) |
-| `superpowers` | `pi/packages.txt` | the same skills as in Claude Code |
 | plan mode, todo, questionnaire | `pi/kessel/extensions/vendor/` (MIT, from pi's examples) | `/plan`, TodoWrite, AskUserQuestion |
 | permission gate, protected paths | same | permission prompts for `rm -rf`/`sudo`, no writes to `.env`/`.git/` |
 | git checkpoint | same | `/rewind` (restore code when forking from an earlier turn) |

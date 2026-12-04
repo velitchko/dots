@@ -5,5 +5,4 @@
 # pi-mcp-adapter would switch the built-in off.
 npm:pi-web-access@0.48.0         # web search, URL fetch, GitHub clone, PDF (Claude Code WebSearch/WebFetch)
 npm:pi-subagents@0.90.0          # subagent tool: single, chain, parallel (Claude Code Task)
-git:github.com/obra/superpowers@v7.0.2   # same skills as in Claude Code (brainstorming, TDD, debugging, plans…)
 kessel                           # ./kessel: plan mode, todos, questions, permission gate, Ollama, /commit /review /init
