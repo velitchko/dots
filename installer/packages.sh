@@ -87,3 +87,58 @@ step_laptop() {
     info "services are NOT enabled by the installer; if wanted:"
     info "  sudo systemctl enable --now bluetooth.service power-profiles-daemon.service"
 }
+
+# npm_user_install PKG... — global npm CLIs as the user, into ~/.local (its bin
+# is on PATH via config.fish), never with sudo and independent of ~/.npmrc.
+npm_user_install() {
+    run npm install -g --prefix "$HOME/.local" "$@"
+}
+npm_user_has() { [[ -e $HOME/.local/lib/node_modules/$1/package.json ]]; }
+
+step_dev() {
+    local manifest="$REPO/pkglist-dev.txt" missing p
+    step "Developer toolchain (--with-dev)"
+    mapfile -t missing < <(missing_pkgs "$manifest")
+    if (( ${#missing[@]} == 0 )); then ok "official: all installed"; else
+        info "missing: ${missing[*]}"
+        run sudo pacman -S --needed "${missing[@]}"
+    fi
+    if (( WITH_AUR )); then
+        mapfile -t missing < <(missing_pkgs "$REPO/pkglist-dev-aur.txt")
+        if (( ${#missing[@]} == 0 )); then ok "AUR: all installed"; else
+            info "AUR missing: ${missing[*]}"
+            if ! command -v yay >/dev/null 2>&1; then bootstrap_yay || return 1; fi
+            run yay -S --needed "${missing[@]}"
+        fi
+    else
+        info "AUR part ($(read_manifest "$REPO/pkglist-dev-aur.txt" | tr '\n' ' ')) needs --with-aur too"
+    fi
+    missing=()
+    while read -r p; do npm_user_has "$p" || missing+=("$p"); done < <(read_manifest "$REPO/npm-dev.txt")
+    if (( ${#missing[@]} == 0 )); then ok "npm CLIs: all installed"; else npm_user_install "${missing[@]}"; fi
+    info "services are NOT enabled by the installer; see the header of pkglist-dev.txt (docker, postgresql, adb group)"
+}
+
+# Pi coding agent (#5): the CLI, then its packages from pi/packages.txt. Pinned:
+# bump PI_VERSION / the pins deliberately and re-test.
+PI_VERSION=1.8.0
+step_pi() {
+    step "Pi coding agent (--with-pi)"
+    local pi="$HOME/.local/bin/pi" have="" src id
+    [[ -x $pi ]] && have="$("$pi" --version 2>/dev/null || true)"
+    if [[ $have == "$PI_VERSION" ]]; then ok "pi $PI_VERSION installed"; else
+        info "pi ${have:-not installed} → $PI_VERSION (~/.local/bin/pi)"
+        # --ignore-scripts: pi needs no lifecycle scripts (its own install docs)
+        npm_user_install --ignore-scripts "@earendil-works/pi-coding-agent@$PI_VERSION" || return 1
+    fi
+    if (( DRY_RUN )) && [[ ! -x $pi ]]; then info "[dry-run] then: pi install each source in pi/packages.txt"; return 0; fi
+    local listed; listed="$("$pi" list 2>/dev/null || true)"
+    while read -r src; do
+        [[ $src == kessel ]] && src="$REPO/pi/kessel"
+        # identity as `pi list` prints it: npm name / git repo without the @ref / absolute path
+        id="${src#npm:}"; id="${id#git:}"; [[ $src == /* ]] || id="${id%@*}"
+        if grep -qF -- "$id" <<<"$listed"; then ok "package $id"; else run "$pi" install "$src"; fi
+    done < <(read_manifest "$REPO/pi/packages.txt")
+    command -v ollama >/dev/null 2>&1 && info "local models: ~/Scripts/intelligence.sh status (Ollama needs its 32K context for pi)"
+    info "then in pi: /model → ollama/<model>; MCP servers: pi mcp add …"
+}

@@ -9,6 +9,8 @@
 #   ./install.sh --with-laptop                                           # + bluez, power-profiles-daemon
 #   ./install.sh --with-tex                                              # + full TeX Live for Neovim (~2.8 GB)
 #   ./install.sh --with-translate                                        # + offline translation (downloads models)
+#   ./install.sh --with-dev                                              # + dev toolchain (docker, nvm, tsc, postgres, adb…)
+#   ./install.sh --with-pi                                               # + pi coding agent, extensions + skills
 #   ./install.sh --check                                                 # read-only verification
 #   ./install.sh --rollback [timestamp]                                  # undo a config deployment
 #
@@ -24,9 +26,9 @@ source "$REPO/installer/config.sh"
 source "$REPO/installer/checks.sh"
 
 PROFILE=minimal
-WITH_AUR=0 WITH_TEX=0 WITH_LAPTOP=0 WITH_TRANSLATE=0 APPLY_CONFIG=0 SET_SHELL=0 CHECK_ONLY=0 ROLLBACK=0 ROLLBACK_TS="" SKIP_PACKAGES=0
+WITH_AUR=0 WITH_TEX=0 WITH_LAPTOP=0 WITH_TRANSLATE=0 WITH_DEV=0 WITH_PI=0 APPLY_CONFIG=0 SET_SHELL=0 CHECK_ONLY=0 ROLLBACK=0 ROLLBACK_TS="" SKIP_PACKAGES=0
 
-usage() { sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while (( $# )); do
     case $1 in
@@ -37,6 +39,8 @@ while (( $# )); do
         --with-laptop)   WITH_LAPTOP=1 ;;
         --with-tex)      WITH_TEX=1 ;;
         --with-translate) WITH_TRANSLATE=1 ;;
+        --with-dev)      WITH_DEV=1 ;;
+        --with-pi)       WITH_PI=1 ;;
         --apply-config)  APPLY_CONFIG=1 ;;
         --skip-packages) SKIP_PACKAGES=1 ;;
         --set-shell)     SET_SHELL=1 ;;
@@ -61,12 +65,14 @@ if (( CHECK_ONLY )); then step_check; exit $?; fi
 (( WITH_AUR )) && { step_aur || warn "AUR step incomplete"; }
 (( WITH_LAPTOP )) && step_laptop
 (( WITH_TEX )) && step_tex
+(( WITH_DEV )) && { step_dev || warn "dev step incomplete"; }
 if (( APPLY_CONFIG )); then
     step_config
 else
     step "Config links"; info "skipped (pass --apply-config to deploy)"
 fi
 (( WITH_TRANSLATE )) && { step_translate || warn "translation setup incomplete"; }
+(( WITH_PI )) && { step_pi || warn "pi setup incomplete"; }
 
 if (( SET_SHELL )); then
     step "Login shell"

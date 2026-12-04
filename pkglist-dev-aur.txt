@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# OPTIONAL AUR part of the developer toolchain. Installed only with BOTH
+# --with-dev and --with-aur (the AUR stays opt-in on its own).
+supabase-bin            # Supabase CLI (upstream binary release)

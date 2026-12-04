@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# OPTIONAL npm CLIs with no Arch package. Installed only with --with-dev, as
+# your user into ~/.local (bin on PATH via config.fish), never with sudo.
+netlify-cli

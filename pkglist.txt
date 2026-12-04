@@ -130,9 +130,6 @@ curl
 man-db
 man-pages
 # General CLI tools
-docker
-docker-buildx
-docker-compose
 fastfetch
 bat
 duf
@@ -142,7 +139,6 @@ thefuck
 nmap
 borg
 rclone
-nvm
 # AI chat panel (scripts/desktop/ai_chat.py): markdown/syntax-highlight/math rendering
 python
 python-markdown

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# OPTIONAL developer toolchain. Installed only with: ./install.sh --with-dev
+# (official repos; supabase is in pkglist-dev-aur.txt, netlify in npm-dev.txt).
+# Already in pkglist.txt because the dots need them: nodejs npm uv jq git shellcheck.
+#
+# Docker and PostgreSQL ship system services the installer never enables:
+#   sudo usermod -aG docker "$USER"            # then log out and in
+#   sudo systemctl enable --now docker.socket
+#   sudo -iu postgres initdb -D /var/lib/postgres/data && sudo systemctl enable --now postgresql
+docker
+docker-buildx
+docker-compose
+# Node versions per project (nvm use). Bash-only upstream; fish gets a wrapper
+# in .config/fish/functions/nvm.fish
+nvm
+pnpm
+typescript              # tsc
+python-pip
+yq                      # jq for YAML/TOML/XML
+httpie
+github-cli              # gh
+postgresql
+# Android: adb/fastboot + udev rules (adds the adbusers group: sudo usermod -aG adbusers "$USER")
+android-tools
+android-udev
