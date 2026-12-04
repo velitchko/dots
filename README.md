@@ -205,6 +205,10 @@ Full list: [`docs/SHORTCUTS.md`](docs/SHORTCUTS.md) (generated from `.config/hyp
 
 ![AI chat settings: provider cards, system prompt](docs/screenshots/ai-chat-settings.png)
 
+### GIMP (Photoshop-style)
+
+`~/Scripts/photogimp-setup.sh` applies the vendored [PhotoGIMP](https://github.com/Diolinux/PhotoGIMP) preset (GPL-3.0) to GIMP 3: Photoshop shortcuts, tool options, theme and splash. It backs up your GIMP config first; `status` shows whether it's applied. Open and close GIMP once before running it, and keep GIMP closed while it runs.
+
 ## Update
 
 ```sh

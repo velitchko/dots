@@ -58,7 +58,7 @@ Running `install` again replaces its own block instead of adding a second one. *
 
 Every script lives in one place, `~/Scripts` (a symlink to this repo's `scripts/`):
 
-- **`~/Scripts/`**: tools you run yourself (below). Every one supports `--dry-run`.
+- **`~/Scripts/`**: tools you run yourself (below). Every one that changes something supports `--dry-run` (`tool-paths.sh` only reads).
 - **`~/Scripts/desktop/`**: what keybinds and the island run (`theme.sh`, `lock.sh`, `island.sh`, `translate.sh`, `bt-pair.sh`, screenshots…). You can run them too. The old path `~/.config/hypr/scripts/` still works: it's a symlink to this folder.
 
 **`SUPER + /` → Scripts tab** lists all of them with their location, purpose and usage, read straight from each script's header comment (`scripts/desktop/scripts-index.sh`), so it never goes stale. Within each group they're ordered by importance (a `PRIORITY` list in that script), not alphabetically; an unranked script falls back to the end, alphabetical among the others there. Click one to copy its path. A new script shows up there automatically; give it a header like:
@@ -78,6 +78,8 @@ Every script lives in one place, `~/Scripts` (a symlink to this repo's `scripts/
 | `~/Scripts/uninstall.sh` | Undo every deployment newest-first, restoring the original files. Asks first; `--purge` also removes generated state. Never removes packages |
 | `~/Scripts/sddm-theme.sh` | Login screen: `test` (window preview), `install` / `uninstall` (sudo) |
 | `~/Scripts/fingerprint.sh` | `status`, `enroll [finger]`, `sddm-on` / `sddm-off` (sudo; fingerprint login at SDDM) |
+| `~/Scripts/intelligence.sh` | Local models (Ollama) for the AI chat and pi: `status`, `setup [model]` (sudo: installs Ollama + `ollama-cuda` on NVIDIA, a 32K-context systemd drop-in, enables the service, pulls a model), `pull <model>` (switches the chat's model) |
+| `~/Scripts/photogimp-setup.sh` | Apply PhotoGIMP (Photoshop-style keymap, tool options, theme, splash for GIMP 3.x) from `photogimp/`: backs up GIMP's config first, then copies the preset in (a one-time seed, not a link: GIMP rewrites its config as you work). `status` shows whether it's applied. Start and close GIMP once before; GIMP must not be running |
 | `~/Scripts/root-prompt.sh` | `install` / `remove` (sudo): the themed Starship prompt in root shells (`sudo -i`, `sudo -s`), root shown as a red pill. Copies the config (root must not read a file your user can edit); re-run after a theme change |
 | `~/Scripts/ddc-brightness.sh` | `test` (list DDC-capable displays), `install` / `uninstall` (sudo): udev rule so the brightness slider can also reach external monitors |
 | `~/Scripts/gen-shortcuts.sh` | Rebuild `docs/SHORTCUTS.md` from `keybinds.lua` |
