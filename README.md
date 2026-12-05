@@ -257,4 +257,4 @@ Every `--apply-config` that changes something backs up replaced files to `~/.loc
 - [`AGENTS.md`](AGENTS.md): repo map, rules and known pitfalls (read before changing things)
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`INSPIRATIONS.md`](INSPIRATIONS.md)
 
-GPL-3.0-or-later. OmniGlyph (GPL-3.0-only) is an external AUR dependency and is not vendored.
+GPL-3.0-or-later.
