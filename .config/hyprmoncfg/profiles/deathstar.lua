@@ -3,6 +3,13 @@
 -- hyprmoncfg owns monitor configuration, so Omarchy's display panel settings stand down.
 omarchy_monitor_panel_settings = false
 
+-- Omarchy's scale keys would write monitors.lua, which this file overrides.
+-- hyprmoncfg saves the new scale to the profile in use instead.
+if type(o) == "table" and type(o.rebind) == "function" then
+  o.rebind("SUPER + SLASH", "Monitor scaling up", "hyprmoncfg scale up")
+  o.rebind("SUPER + ALT + SLASH", "Monitor scaling down", "hyprmoncfg scale down")
+end
+
 hl.monitor({
   output = "desc:Dell Inc. DELL U2311H HV8XP13H17DL",
   mode = "1920x1080@60.00",
@@ -25,9 +32,19 @@ hl.monitor({
 })
 
 hl.monitor({
-  output = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631",
+  output = "DP-2",
   mode = "2560x1440@144.00",
   position = "1920x0",
+  scale = 1,
+  vrr = 0,
+  sdr_min_luminance = 0.2,
+  sdr_max_luminance = 80,
+})
+
+hl.monitor({
+  output = "Unknown-2",
+  mode = "2560x1440@144.00",
+  position = "1920x1440",
   scale = 1,
   vrr = 0,
   sdr_min_luminance = 0.2,
@@ -41,6 +58,10 @@ if type(o) == "table" and type(o.workspaces) == "table" and type(o.workspaces.re
   -- startup, reload and hotplug. Disable its reassignment before those run.
   o.workspaces.enabled = false
   o.workspaces.reconcile = function() end
+
+  -- The plan's persistent workspaces. Hyprland keeps one on the monitor its
+  -- rule names and moves it back after a move (#123).
+  local persistent = {}
 
   local function action(expression, fn)
     o.bind_expressions[fn] = expression
@@ -61,7 +82,20 @@ if type(o) == "table" and type(o.workspaces) == "table" and type(o.workspaces.re
 
   function o.workspaces.move_to_monitor(direction)
     return action("o.workspaces.move_to_monitor(" .. string.format("%q", direction) .. ")", function()
-      hl.dispatch(hl.dsp.workspace.move({ monitor = direction }))
+      -- workspace.move takes a monitor, not a direction. Resolve it first;
+      -- with no monitor that way, Hyprland would report an error on screen.
+      local target = hl.get_monitor(direction)
+      if not target then
+        return
+      end
+      -- Pin a persistent planned workspace to its new monitor first, so it
+      -- stays there. The rule lives until the next reload, which restores
+      -- the plan; the saved profile is unchanged.
+      local workspace = hl.get_active_workspace()
+      if workspace and persistent[tostring(workspace.id)] then
+        hl.workspace_rule({ workspace = tostring(workspace.id), monitor = target.name, persistent = true, default = false })
+      end
+      hl.dispatch(hl.dsp.workspace.move({ monitor = target.name }))
     end)
   end
 
@@ -84,18 +118,21 @@ if type(o) == "table" and type(o.workspaces) == "table" and type(o.workspaces.re
   end
 end
 
-hl.workspace_rule({ workspace = "1", monitor = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631" })
-hl.workspace_rule({ workspace = "2", monitor = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631" })
-hl.workspace_rule({ workspace = "3", monitor = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631" })
-hl.workspace_rule({ workspace = "4", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
-hl.workspace_rule({ workspace = "5", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
-hl.workspace_rule({ workspace = "6", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
-hl.workspace_rule({ workspace = "7", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
-hl.workspace_rule({ workspace = "8", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
-hl.workspace_rule({ workspace = "9", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
+hl.workspace_rule({ workspace = "1", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
+hl.workspace_rule({ workspace = "2", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
+hl.workspace_rule({ workspace = "3", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
+hl.workspace_rule({ workspace = "4", monitor = "DP-2" })
+hl.workspace_rule({ workspace = "5", monitor = "DP-2" })
+hl.workspace_rule({ workspace = "6", monitor = "DP-2" })
+hl.workspace_rule({ workspace = "7", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
+hl.workspace_rule({ workspace = "8", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
+hl.workspace_rule({ workspace = "9", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
 
 -- Omarchy leaves GDK_SCALE to this file.
-if type(o) == "table" then hl.env("GDK_SCALE", "1") end
+if type(o) == "table" then
+  hl.env("GDK_SCALE", "1")
+  hl.exec_cmd("dbus-update-activation-environment --systemd GDK_SCALE=1")
+end
 
 -- Omarchy's Mirror Display toggle takes effect over the profile while it is on.
 do
