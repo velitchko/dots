@@ -25,6 +25,9 @@ hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("SDL_VIDEODRIVER", "wayland,x11")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+-- LibreOffice: GTK3 backend, so it takes gtk.css + the light/dark colour scheme
+-- from theme.sh (auto-detection could pick the Qt/KF6 plugin instead).
+hl.env("SAL_USE_VCLPLUGIN", "gtk3")
 
 hl.env("TERMINAL", "kitty")
 

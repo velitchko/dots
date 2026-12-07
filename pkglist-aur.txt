@@ -5,8 +5,6 @@ omniglyph
 bibata-cursor-theme-bin
 # Password manager
 enpass-bin
-# Office suite
-onlyoffice-bin
 # Apps
 deezer
 freetube-bin

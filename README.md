@@ -229,7 +229,6 @@ After pulling changes that add files to the island: `~/.config/hypr/scripts/isla
 | Bluetooth headset not in audio outputs | `systemctl --user restart wireplumber`, reconnect |
 | Recording does nothing | A notification now says why; full-screen recording uses the focused display |
 | Translation error | `translate.sh repair`, or `translate.sh add <pair>` |
-| OnlyOffice has transparent margins | `~/.config/hypr/scripts/theme.sh apply`, then restart OnlyOffice |
 | Fish broken | `SUPER+SHIFT+Return` opens plain bash; `chsh -s /usr/bin/bash` to switch back |
 | `pi` / an npm CLI is "unknown command" | `~/Scripts/tool-paths.sh` shows where each tool resolves and where a missing one is; open a new terminal after `--apply-config` (PATH: `.config/fish/conf.d/paths.fish`) |
 | Fingerprint isn't offered on the lock | `~/Scripts/fingerprint.sh status` (needs fprintd + an enrolled finger); then lock again |

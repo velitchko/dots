@@ -75,6 +75,7 @@ matugen
 # Desktop apps
 blender
 chromium
+libreoffice-fresh       # office suite; GTK3 backend (SAL_USE_VCLPLUGIN in env.lua) so it follows theme.sh
 gimp                    # PhotoGIMP preset: run ~/Scripts/photogimp-setup.sh once GIMP has started and closed once
 obs-studio
 qbittorrent
