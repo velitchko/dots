@@ -72,6 +72,11 @@ cava
 ffmpeg                  # wallpaper thumbnails for the island (fast previews of huge images)
 # Wallpaper-derived theme accents (scripts/theme.sh)
 matugen
+# RGB lighting (scripts/desktop/rgb.sh, started at login). Does nothing on a
+# machine without RGB devices. udev rules come with the package; I2C devices
+# (RAM, GPU) also need the user in the i2c group and the i2c-dev module loaded.
+openrgb
+
 # Desktop apps
 blender
 chromium

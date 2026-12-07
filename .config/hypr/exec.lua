@@ -28,6 +28,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     -- Notifications: dunst is D-Bus activated on first notification; nothing to start.
 
+    -- RGB lighting: OpenRGB server + theme-coloured effect (quits on machines without RGB)
+    hl.exec_cmd(HOME .. "/.config/hypr/scripts/rgb.sh start")
+
     if ENABLE_IDLE then hl.exec_cmd("hypridle") end
     if ENABLE_ISLAND then hl.exec_cmd(HOME .. "/.config/hypr/scripts/island.sh start") end
 end)
