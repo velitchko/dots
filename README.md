@@ -28,7 +28,7 @@ My Arch Linux desktop: **Hyprland** (Lua config), **Quickshell**, and a dynamic 
 
 ## What's in it
 
-- **Island** (Quickshell): workspaces, time, weather, media, system stats, battery. Scroll over it to switch view (Overview · Time · Music · Metrics · Minimal). It morphs into panels: quick settings, notifications, launcher, clipboard, workspace overview, notes, media, mixer, timer, wallpaper, shortcuts. Small pills beside it show a running countdown, mic/camera/screen use (click to mute the mic) and pending updates.
+- **Island** (Quickshell): workspaces, time, weather, media, system stats, battery. Scroll over it to switch view (Overview · Time · Music · Metrics · Minimal). It morphs into panels: quick settings, notifications, launcher, clipboard, workspace overview, notes, media, mixer, timer, wallpaper, shortcuts, calendar. A calendar bubble right of the bell shows today's date and opens the calendar (month, week number, world clocks). Small pills beside it show a running countdown, mic/camera/screen use (click to mute the mic) and pending updates.
 - **AI chat** (`SUPER+I`): a floating, resizable window — Ollama (local), Anthropic, OpenAI, or any self-hosted OpenAI-compatible server. Real markdown + syntax highlighting + LaTeX math, named/switchable sessions, a per-reply system prompt for steering a small local model. API keys only (no subscription login), stored in the system keyring.
 - **Terminal:** kitty + fish + Starship. **Editor:** Neovim (LazyVim).
 - **Launchers:** island launcher (`SUPER+R` or tap `SUPER`) and fuzzel (`SUPER+SHIFT+Space`) as fallback.

@@ -74,6 +74,7 @@ PanelWindow {
         Region { item: timerPill }
         Region { item: kbPill }
         Region { item: bellBtn }
+        Region { item: calBtn }
         Region { item: privacyPill }
         Region { item: updatesPill }
         Region { item: hoverCatcher }
@@ -210,13 +211,51 @@ PanelWindow {
         onClicked: IslandState.openPanel("notifications")
     }
 
+    // Calendar: today's day number inside a calendar outline, right of the bell.
+    // Click opens the calendar panel (month grid, world clocks, countdown).
+    Rectangle {
+        id: calBtn
+        readonly property bool active: IslandState.panel === "calendar"
+        y: 0
+        x: bellBtn.x + bellBtn.width + 8
+        width: Theme.islandHeight
+        height: Theme.islandHeight
+        radius: height / 2
+        color: active ? Qt.tint(Theme.island, Theme.a(Theme.accent, 0.25)) : (cma.containsMouse ? Qt.tint(Theme.island, Theme.a(Theme.text, 0.08)) : Theme.island)
+        border.width: Theme.borderWidth
+        border.color: active ? Theme.a(Theme.accent, 0.7) : Theme.a(Theme.text, cma.containsMouse ? 0.14 : 0.06)
+        Behavior on color { ColorAnimation { duration: Theme.fadeMs } }
+        Behavior on border.color { ColorAnimation { duration: Theme.fadeMs } }
+        Glyph {
+            id: calGlyph
+            anchors.centerIn: parent
+            text: Icons.calendarBlank
+            size: Theme.fontUi + 11
+            optical: true
+            color: calBtn.active ? Theme.accent : Theme.subtext
+        }
+        // Sits in the outline's body, below its binding rings.
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 2
+            text: Time.now.getDate()
+            size: Theme.fontSmall - 1.5
+            font.bold: true
+            font.features: { "tnum": 1 }
+            color: calBtn.active ? Theme.accent : Theme.text
+        }
+        MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: IslandState.openPanel("calendar") }
+        Hint { visible: cma.containsMouse; text: Time.dateLong }
+    }
+
     // Perspective name, shown briefly *below* the island while scrolling through
     // perspectives (it never takes over the pill, so the morph goes straight on).
     // Privacy: red pill while the mic, camera or screen is in use
     Rectangle {
         id: privacyPill
         y: 0
-        x: bellBtn.x + bellBtn.width + 8
+        x: calBtn.x + calBtn.width + 8
         height: Theme.islandHeight
         width: Math.max(height, privRow.implicitWidth + 22)
         radius: height / 2
@@ -285,7 +324,7 @@ PanelWindow {
     Rectangle {
         id: updatesPill
         y: 0
-        x: privacyPill.visible ? privacyPill.x + privacyPill.width + 8 : bellBtn.x + bellBtn.width + 8
+        x: privacyPill.visible ? privacyPill.x + privacyPill.width + 8 : calBtn.x + calBtn.width + 8
         height: Theme.islandHeight
         width: Math.max(height, updRow.implicitWidth + 22)
         radius: height / 2
@@ -454,6 +493,7 @@ PanelWindow {
                 case "timer":     return "panels/TimerPanel.qml"
                 case "wallpaper": return "panels/WallpaperPanel.qml"
                 case "shortcuts": return "panels/ShortcutsPanel.qml"
+                case "calendar":  return "panels/CalendarPanel.qml"
                 default:          return ""
                 }
             }
