@@ -14,3 +14,5 @@
 | Colors | follow the desktop theme live (`~/.local/state/kessel/theme/nvim.json`) |
 
 Press `<space>` and wait: which-key lists everything.
+
+**Code completion is slow?** Without a GPU, latency is almost all CPU speed: on a laptop in the power-saver profile (cores pinned near 1.2 GHz) Mellum 4B manages only ~7 tokens/s of prompt, i.e. 10 s+ per suggestion. Switch to the balanced profile, or use a smaller model: `~/Scripts/intelligence.sh complete qwen2.5-coder:1.5b`. `intelligence.sh status` shows which model `kessel-complete` currently is.
