@@ -65,7 +65,7 @@ PanelBase {
                 }
             }
 
-            // World clocks
+            // Clocks: here (system timezone), then the fixed ones
             Rectangle {
                 width: parent.width
                 height: clocks.height + 24
@@ -77,7 +77,9 @@ PanelBase {
                     width: parent.width - 32
                     spacing: 8
                     Repeater {
-                        model: [{ name: "Vienna", time: Timezones.vienna }, { name: "Sofia", time: Timezones.sofia }]
+                        model: [{ name: "Here", zone: Timezones.hereZone, time: Timezones.here !== "" ? Timezones.here : Time.time, icon: Icons.place, tint: Theme.accent2 },
+                                { name: "Vienna", zone: "", time: Timezones.vienna, icon: Icons.earth, tint: Theme.accent },
+                                { name: "Sofia", zone: "", time: Timezones.sofia, icon: Icons.earth, tint: Theme.accent }]
                         Item {
                             required property var modelData
                             width: clocks.width
@@ -85,8 +87,9 @@ PanelBase {
                             Row {
                                 spacing: 8
                                 anchors.verticalCenter: parent.verticalCenter
-                                Glyph { text: Icons.earth; color: Theme.accent; size: Theme.fontSmall + 1; optical: true; anchors.verticalCenter: parent.verticalCenter }
+                                Glyph { text: modelData.icon; color: modelData.tint; size: Theme.fontSmall + 1; optical: true; anchors.verticalCenter: parent.verticalCenter }
                                 Label { text: modelData.name; anchors.verticalCenter: parent.verticalCenter }
+                                Label { visible: modelData.zone !== ""; text: modelData.zone; color: Theme.subtext; size: Theme.fontSmall; anchors.verticalCenter: parent.verticalCenter }
                             }
                             Label {
                                 anchors.right: parent.right

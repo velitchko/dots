@@ -211,7 +211,8 @@ PanelWindow {
         onClicked: IslandState.openPanel("notifications")
     }
 
-    // Calendar: today's day number inside a calendar outline, right of the bell.
+    // Calendar: today's day number inside md-calendar_blank (solid header bar,
+    // like the solid bell/gear; hollow body holds the number), right of the bell.
     // Click opens the calendar panel (month grid, world clocks, countdown).
     Rectangle {
         id: calBtn
@@ -230,17 +231,17 @@ PanelWindow {
             id: calGlyph
             anchors.centerIn: parent
             text: Icons.calendarBlank
-            size: Theme.fontUi + 11
+            size: Theme.fontUi + 5
             optical: true
-            color: calBtn.active ? Theme.accent : Theme.subtext
+            color: calBtn.active ? Theme.accent : Theme.text
         }
         // Sits in the outline's body, below its binding rings.
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 2
+            anchors.verticalCenterOffset: 1.5
             text: Time.now.getDate()
-            size: Theme.fontSmall - 1.5
+            size: Theme.fontSmall - 4
             font.bold: true
             font.features: { "tnum": 1 }
             color: calBtn.active ? Theme.accent : Theme.text

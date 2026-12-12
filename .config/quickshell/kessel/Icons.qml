@@ -8,7 +8,7 @@ Singleton {
 
     readonly property string clock:      g(0xF0954)
     readonly property string calendar:   g(0xF00ED)
-    readonly property string calendarBlank: g(0xF0B66)   // md-calendar_blank_outline (day number drawn inside)
+    readonly property string calendarBlank: g(0xF00EE)   // md-calendar_blank (solid; day number drawn on top)
     readonly property string earth:      g(0xF01E7)
     readonly property string music:      g(0xF075A)
     readonly property string play:       g(0xF040A)
