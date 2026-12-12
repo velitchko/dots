@@ -19,6 +19,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ALLDAY, RECURRING = 8, 16
+MAX_STEPS = 20000  # per recurring event: ~55 years daily, ~380 years weekly
 UTC = dt.timezone.utc
 LOCAL = dt.datetime.now().astimezone().tzinfo
 
@@ -74,8 +75,15 @@ def registry(prof):
 
 def private_copy(src_dir):
     """Copy cache.sqlite (+ its WAL, which holds recent writes) unless unchanged."""
-    dst = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/kessel-{os.getuid()}") / "kessel" / "calendar"
+    # Never a shared /tmp path: XDG_RUNTIME_DIR (private tmpfs), else ~/.cache.
+    base = os.environ.get("XDG_RUNTIME_DIR") or str(Path.home() / ".cache")
+    dst = Path(base) / "kessel" / "calendar"
     dst.mkdir(parents=True, exist_ok=True, mode=0o700)
+    st = os.lstat(dst)
+    import stat as _stat
+    if not _stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+        fail(f"{dst} is not a directory owned by you")
+    os.chmod(dst, 0o700)
     names = ["cache.sqlite", "cache.sqlite-wal"]
     stamp = "|".join(f"{n}:{(src_dir / n).stat().st_mtime_ns}:{(src_dir / n).stat().st_size}"
                      for n in names if (src_dir / n).exists())
@@ -86,7 +94,10 @@ def private_copy(src_dir):
             if (src_dir / n).exists():
                 shutil.copyfile(src_dir / n, dst / n)
         (dst / "cache.sqlite-shm").unlink(missing_ok=True)
-        stamp_file.write_text(stamp)
+        tmp = dst / "stamp.tmp"
+        tmp.unlink(missing_ok=True)
+        tmp.write_text(stamp)
+        os.replace(tmp, stamp_file)
     return dst / names[0], stamp_file
 
 
@@ -224,9 +235,16 @@ def main():
                     rule = rrulestr(ln.split(":", 1)[1], dtstart=s_naive, ignoretz=True)
                 except Exception:
                     continue
+                if re.search(r"FREQ=(SECONDLY|MINUTELY)", ln):
+                    continue  # no real calendar needs these; they'd expand to millions
                 lo = (w_start - dur - dt.timedelta(days=1)).astimezone(s_z or LOCAL).replace(tzinfo=None)
                 hi = w_end.astimezone(s_z or LOCAL).replace(tzinfo=None)
-                occ.update(rule.between(lo, hi, inc=True))
+                # Walk from dtstart with a hard cap, so one odd rule can't stall the island.
+                for n, o in enumerate(rule):
+                    if o > hi or n >= MAX_STEPS:
+                        break
+                    if o >= lo:
+                        occ.add(o)
             elif ln.startswith("RDATE"):
                 occ.update(n for n, _, _ in parse_ical_dates(ln))
         for ln in lines:
