@@ -21,4 +21,13 @@ Singleton {
 
     readonly property string recordDir: Quickshell.env("HOME") + "/Videos/Recordings"
     readonly property list<int> timerPresets: [1, 5, 10, 25, 45]
+
+    // Calendar events from Thunderbird's offline cache (scripts/desktop/calendar-events.sh).
+    // Names exactly as in Thunderbird; each needs "Offline support" ticked there.
+    // Empty list = every enabled calendar that is cached.
+    readonly property bool calendarEnabled: true
+    readonly property list<string> calendarNames: ["[VF]", "proton", "C-3PO"]
+    readonly property int calendarRefreshMin: 5
+    readonly property int calendarReminderMin: 10     // notification this long before a timed event (0 = off)
+    readonly property int calendarChipMin: 30         // "next event" chip beside the island from this long before
 }

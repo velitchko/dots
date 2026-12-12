@@ -75,6 +75,7 @@ PanelWindow {
         Region { item: kbPill }
         Region { item: bellBtn }
         Region { item: calBtn }
+        Region { item: nextPill }
         Region { item: privacyPill }
         Region { item: updatesPill }
         Region { item: hoverCatcher }
@@ -250,13 +251,59 @@ PanelWindow {
         Hint { visible: cma.containsMouse; text: Time.dateLong }
     }
 
+    // Next calendar event, from Config.calendarChipMin before it starts until 5 min
+    // after: colour dot (its calendar's), title, "in 12 min" / "now". Click: calendar.
+    Rectangle {
+        id: nextPill
+        readonly property var ev: Agenda.next
+        readonly property bool on: ev !== null
+        readonly property int mins: ev ? Math.ceil((ev.start - Time.now.getTime()) / 60000) : 0
+        y: 0
+        x: calBtn.x + calBtn.width + 8
+        height: Theme.islandHeight
+        width: Math.max(height, nextRow.implicitWidth + 26)
+        radius: height / 2
+        color: nma.containsMouse ? Qt.tint(Theme.island, Theme.a(Theme.text, 0.08)) : Theme.island
+        border.width: pill.border.width
+        border.color: ev ? Theme.a(ev.color, nma.containsMouse ? 0.75 : 0.5) : "transparent"
+        opacity: on ? 1 : 0
+        visible: opacity > 0.01
+        scale: on ? 1 : 0.6
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on scale { SpringAnimation { spring: Theme.springStiffness; damping: 0.4; epsilon: 0.01 } }
+        Row {
+            id: nextRow
+            anchors.centerIn: parent
+            spacing: 7
+            Rectangle { width: 8; height: 8; radius: 4; color: nextPill.ev ? nextPill.ev.color : "transparent"; anchors.verticalCenter: parent.verticalCenter }
+            Label {
+                text: nextPill.ev ? nextPill.ev.title : ""
+                width: Math.min(implicitWidth, 190)
+                size: Theme.fontSmall
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Label {
+                text: nextPill.mins <= 0 ? "now" : `in ${nextPill.mins} min`
+                color: nextPill.mins <= 0 ? Theme.accent : Theme.subtext
+                size: Theme.fontSmall
+                font.bold: true
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+        MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: IslandState.openPanel("calendar") }
+        Hint {
+            visible: nma.containsMouse && nextPill.ev !== null
+            text: nextPill.ev ? `${Qt.formatTime(new Date(nextPill.ev.start), "HH:mm")}–${Qt.formatTime(new Date(nextPill.ev.end), "HH:mm")} · ${nextPill.ev.cal}` + (nextPill.ev.location ? ` · ${nextPill.ev.location}` : "") : ""
+        }
+    }
+
     // Perspective name, shown briefly *below* the island while scrolling through
     // perspectives (it never takes over the pill, so the morph goes straight on).
     // Privacy: red pill while the mic, camera or screen is in use
     Rectangle {
         id: privacyPill
         y: 0
-        x: calBtn.x + calBtn.width + 8
+        x: nextPill.on ? nextPill.x + nextPill.width + 8 : calBtn.x + calBtn.width + 8
         height: Theme.islandHeight
         width: Math.max(height, privRow.implicitWidth + 22)
         radius: height / 2
@@ -325,7 +372,7 @@ PanelWindow {
     Rectangle {
         id: updatesPill
         y: 0
-        x: privacyPill.visible ? privacyPill.x + privacyPill.width + 8 : calBtn.x + calBtn.width + 8
+        x: privacyPill.visible ? privacyPill.x + privacyPill.width + 8 : nextPill.on ? nextPill.x + nextPill.width + 8 : calBtn.x + calBtn.width + 8
         height: Theme.islandHeight
         width: Math.max(height, updRow.implicitWidth + 22)
         radius: height / 2

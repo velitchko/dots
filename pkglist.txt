@@ -151,6 +151,8 @@ python-markdown
 python-pygments
 python-matplotlib
 python-requests
+# Recurrence rules for calendar events (scripts/desktop/calendar-events.sh)
+python-dateutil
 # Local model backend for the AI chat (provider "Ollama"). Ships a system
 # service the installer never enables: run ~/Scripts/intelligence.sh setup once
 # per machine (also adds ollama-cuda on NVIDIA and pulls a model).

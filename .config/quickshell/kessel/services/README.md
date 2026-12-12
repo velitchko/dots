@@ -7,6 +7,7 @@ Singletons without UI: state, D-Bus, PipeWire, processes. Views in `../ui/` only
 | `IslandState` | Layer arbitration (alarm > panel > notification > osd > summary > rest) + **all IPC** (`qs -c kessel ipc show`) |
 | `Perspectives` | Resting perspectives (overview · time · music · metrics · minimal), auto music mode |
 | `Time`, `Weather`, `User` | Clock; wttr.in + Open-Meteo (7 days, sunrise/sunset); user/host/avatar/uptime |
+| `Agenda` | Calendar events from Thunderbird's offline cache (`scripts/desktop/calendar-events.sh`, calendars in `Config.calendarNames`): month dots, upcoming list, next-event chip, 10-minute reminder notifications |
 | `Media`, `Cava` | MPRIS player (wraps looping positions); cava visualizer (runs only when shown) |
 | `Audio`, `Privacy` | PipeWire sinks/sources/per-app streams (classified by `PwNodeType`); mic/camera/screen-share in use |
 | `Notifs` | Notification server (dunst takes over via D-Bus when the island is down) |
