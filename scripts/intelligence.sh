@@ -5,7 +5,18 @@
 #   intelligence.sh status           package, service, API, pulled models, chat's model
 #   intelligence.sh setup [model]    install + start Ollama (32K context), pull a model (default qwen2.5:3b), point the chat at it (sudo)
 #   intelligence.sh pull <model>     pull another model and make it the chat's Ollama model
-#   …add --dry-run to setup / pull to only show what would happen
+#   intelligence.sh complete [model] code completion for Neovim: pick a FIM model for this hardware, register it as kessel-complete
+#   …add --dry-run to setup / pull / complete to only show what would happen
+#
+# Completion (Neovim ghost text, .config/nvim/lua/plugins/complete.lua) gets its
+# own Ollama model name, `kessel-complete`, so the editor config is the same on
+# every machine and only this script knows the hardware:
+#   NVIDIA (ollama-cuda) or AMD (ollama-rocm) with ≥ 12 GB VRAM  qwen2.5-coder:14b
+#   … with ≥ 6 GB VRAM                                           qwen2.5-coder:7b
+#   CPU / iGPU, ≥ 12 GB RAM                                      JetBrains Mellum 4B base (Q8_0, Hugging Face)
+#   CPU / iGPU, less RAM                                         qwen2.5-coder:1.5b
+# `complete <model>` overrides the pick (any Ollama or hf.co/… model whose
+# template supports FIM); context sizes still follow the hardware.
 #
 # Why a script and not install.sh: ollama ships a system service, and the
 # installer never enables services (AGENTS.md rule 3). Running this is the
@@ -103,6 +114,92 @@ set_chat_model() {
     fi
 }
 
+# ── Code completion ────────────────────────────────────────────────────────────
+complete_alias="kessel-complete"
+complete_state="$HOME/.local/state/kessel/ai/complete.json"
+mellum="hf.co/JetBrains/Mellum-4b-base-gguf:Q8_0"
+
+# Largest VRAM (MiB) that Ollama can actually use: a GPU counts only with its backend installed.
+vram_mib() {
+    local best=0 v f
+    if pacman -Qq ollama-cuda >/dev/null 2>&1 && command -v nvidia-smi >/dev/null; then
+        while read -r v; do [[ $v =~ ^[0-9]+$ ]] && (( v > best )) && best=$v; done \
+            < <(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null || true)
+    fi
+    if pacman -Qq ollama-rocm >/dev/null 2>&1; then
+        for f in /sys/class/drm/card*/device/mem_info_vram_total; do
+            [[ -r $f ]] || continue
+            v=$(( $(<"$f") / 1048576 )); (( v > best )) && best=$v
+        done
+    fi
+    printf '%s' "$best"
+}
+ram_gib() { awk '/^MemTotal:/ { print int($2 / 1048576) }' /proc/meminfo; }
+
+# Sets tier, base, chars (minuet context, characters), num_ctx, max_tokens, timeout.
+# On a CPU, prompt processing dominates latency, so the context stays small there.
+complete_pick() {
+    local vram ram; vram="$(vram_mib)"; ram="$(ram_gib)"
+    if   (( vram >= 12000 )); then tier="GPU ${vram} MiB"; base="qwen2.5-coder:14b"; chars=12000; num_ctx=4096; max_tokens=128; timeout=3
+    elif (( vram >= 6000 ));  then tier="GPU ${vram} MiB"; base="qwen2.5-coder:7b";  chars=8000;  num_ctx=4096; max_tokens=96;  timeout=3
+    elif (( ram >= 12 ));     then tier="CPU, ${ram} GiB RAM"; base="$mellum";      chars=1500;  num_ctx=2048; max_tokens=48;  timeout=6
+    else                           tier="CPU, ${ram} GiB RAM"; base="qwen2.5-coder:1.5b"; chars=2000; num_ctx=2048; max_tokens=48; timeout=3
+    fi
+}
+
+# Mellum is suffix-first (SPM): <fim_suffix>AFTER<fim_prefix>BEFORE<fim_middle>, per its model
+# card. Its GGUF ships no FIM template, so we supply one; Ollama fills .Suffix from the request.
+mellum_modelfile() {
+    cat <<EOF
+FROM $1
+TEMPLATE """{{- if .Suffix }}<fim_suffix>{{ .Suffix }}<fim_prefix>{{ .Prompt }}<fim_middle>
+{{- else }}{{ .Prompt }}{{- end }}"""
+PARAMETER num_ctx $2
+PARAMETER stop "<|endoftext|>"
+PARAMETER stop "<fim_prefix>"
+PARAMETER stop "<fim_suffix>"
+PARAMETER stop "<fim_middle>"
+PARAMETER stop "<filename>"
+EOF
+}
+
+setup_complete() {
+    local override="${1:-}" tier base chars num_ctx max_tokens timeout
+    complete_pick
+    [[ -n $override ]] && base="$override"
+    step "Code completion ($tier)"
+    info "model: $base → $complete_alias"
+    pull_model "$base"
+
+    local mf; mf="$(mktemp)"
+    if [[ ${base,,} == *mellum* ]]; then
+        mellum_modelfile "$base" "$num_ctx" > "$mf"
+    else
+        # Library coder models carry their own FIM template; refuse ones that don't.
+        if (( ! DRY_RUN )) && ! ollama show --template "$base" 2>/dev/null | grep -q '\.Suffix'; then
+            die "$base has no fill-in-the-middle template (.Suffix): pick a coder/FIM model"
+        fi
+        printf 'FROM %s\nPARAMETER num_ctx %s\n' "$base" "$num_ctx" > "$mf"
+    fi
+    run ollama create "$complete_alias" -f "$mf"; rm -f "$mf"
+
+    if (( DRY_RUN )); then info "[dry-run] write $complete_state"; return 0; fi
+    mkdir -p "$(dirname "$complete_state")"
+    jq -n --arg model "$complete_alias" --arg base "$base" --arg tier "$tier" \
+          --argjson chars "$chars" --argjson max "$max_tokens" --argjson timeout "$timeout" \
+          '{model: $model, base: $base, tier: $tier, endpoint: "http://localhost:11434/v1/completions",
+            context_window: $chars, max_tokens: $max, request_timeout: $timeout}' > "$complete_state"
+    ok "Neovim settings: $complete_state"
+
+    # Smoke test through the same endpoint and fields minuet uses. The first call also loads the model.
+    local t0 out; t0=$(date +%s%N)
+    out="$(curl -fsS --max-time 120 "$api/v1/completions" -H 'Content-Type: application/json' \
+        -d "$(jq -n --arg m "$complete_alias" '{model: $m, prompt: "def fib(n):\n    ", suffix: "\n\nprint(fib(10))\n", max_tokens: 32, temperature: 0.1}')" \
+        | jq -r '.choices[0].text // empty')" || die "completion request failed: journalctl -u ollama -b"
+    ok "test completion in $(( ($(date +%s%N) - t0) / 1000000 )) ms (cold): $(head -c 80 <<<"$out" | sed -z 's/\n/⏎/g')"
+    info "restart Neovim to load minuet-ai.nvim; <Tab> accepts ghost text"
+}
+
 case "${1:-status}" in
     status)
         if pacman -Qq ollama >/dev/null 2>&1; then ok "ollama installed ($(pacman -Q ollama | cut -d' ' -f2))"
@@ -122,6 +219,8 @@ case "${1:-status}" in
         fi
         m="$(chat_model)"
         if [[ -n $m ]]; then ok "AI chat's Ollama model: $m"; else info "AI chat has no Ollama model set"; fi
+        if [[ -f $complete_state ]]; then ok "code completion: $complete_alias = $(jq -r '"\(.base) (\(.tier))"' "$complete_state")"
+        else info "no code completion model: intelligence.sh complete"; fi
         ;;
     setup)
         model="${2:-$default_model}"
@@ -139,10 +238,17 @@ case "${1:-status}" in
         pull_model "$2"
         set_chat_model "$2" 1
         ;;
+    complete)
+        # No set_context: kessel-complete sets its own num_ctx (the 32K drop-in is for pi).
+        step "Ollama"
+        install_pkgs
+        start_service
+        setup_complete "${2:-}"
+        ;;
     -h|--help|help)
-        sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '3,9p' "$0" | sed 's/^# \{0,1\}//'
         ;;
     *)
-        die "unknown command '$1' (status | setup [model] | pull <model>)"
+        die "unknown command '$1' (status | setup [model] | pull <model> | complete [model])"
         ;;
 esac
