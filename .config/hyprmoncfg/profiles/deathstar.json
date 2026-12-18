@@ -1,7 +1,7 @@
 {
   "name": "deathstar",
   "created_at": "2026-11-14T16:13:05.292792591Z",
-  "updated_at": "2026-12-07T07:26:41.81106252Z",
+  "updated_at": "2026-12-18T07:26:32.607942237Z",
   "outputs": [
     {
       "key": "dell inc.|dell u2311h|hv8xp13h17dl",
@@ -54,7 +54,7 @@
       "min_luminance": 0
     },
     {
-      "key": "razer taiwan co. ltd.|rz39-0276|2030v04400631@dp-2",
+      "key": "razer taiwan co. ltd.|rz39-0276|2030v04400631",
       "match_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631",
       "name": "DP-2",
       "description": "Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631",
@@ -77,31 +77,6 @@
       "sdr_min_luminance": 0.2,
       "sdr_max_luminance": 80,
       "min_luminance": 0
-    },
-    {
-      "key": "razer taiwan co. ltd.|rz39-0276|2030v04400631@unknown-2",
-      "match_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631",
-      "name": "Unknown-2",
-      "description": "Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631",
-      "make": "Razer Taiwan Co. Ltd.",
-      "model": "RZ39-0276",
-      "serial": "2030V04400631",
-      "enabled": true,
-      "mode": "2560x1440@144.00Hz",
-      "width": 2560,
-      "height": 1440,
-      "refresh": 144,
-      "x": 1920,
-      "y": 1440,
-      "scale": 1,
-      "transform": 0,
-      "bitdepth": 8,
-      "cm": "srgb",
-      "sdr_brightness": 1,
-      "sdr_saturation": 1,
-      "sdr_min_luminance": 0.2,
-      "sdr_max_luminance": 80,
-      "min_luminance": 0
     }
   ],
   "workspaces": {
@@ -112,19 +87,21 @@
     "monitor_order": [
       "dell inc.|dell u2414h|292k473t11el",
       "dell inc.|dell u2311h|hv8xp13h17dl",
-      "razer taiwan co. ltd.|rz39-0276|2030v04400631@dp-2",
-      "razer taiwan co. ltd.|rz39-0276|2030v04400631@unknown-2"
+      "razer taiwan co. ltd.|rz39-0276|2030v04400631"
     ],
     "rules": [
       {
         "workspace": "1",
         "output_key": "dell inc.|dell u2414h|292k473t11el",
-        "output_name": "HDMI-A-1"
+        "output_name": "HDMI-A-1",
+        "default": true,
+        "persistent": true
       },
       {
         "workspace": "2",
         "output_key": "dell inc.|dell u2414h|292k473t11el",
-        "output_name": "HDMI-A-1"
+        "output_name": "HDMI-A-1",
+        "persistent": true
       },
       {
         "workspace": "3",
@@ -133,23 +110,29 @@
       },
       {
         "workspace": "4",
-        "output_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631@dp-2",
-        "output_name": "DP-2"
+        "output_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631",
+        "output_name": "DP-2",
+        "default": true,
+        "persistent": true
       },
       {
         "workspace": "5",
-        "output_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631@dp-2",
-        "output_name": "DP-2"
+        "output_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631",
+        "output_name": "DP-2",
+        "persistent": true
       },
       {
         "workspace": "6",
-        "output_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631@dp-2",
-        "output_name": "DP-2"
+        "output_key": "razer taiwan co. ltd.|rz39-0276|2030v04400631",
+        "output_name": "DP-2",
+        "persistent": true
       },
       {
         "workspace": "7",
         "output_key": "dell inc.|dell u2311h|hv8xp13h17dl",
-        "output_name": "DP-1"
+        "output_name": "DP-1",
+        "default": true,
+        "persistent": true
       },
       {
         "workspace": "8",

@@ -32,19 +32,9 @@ hl.monitor({
 })
 
 hl.monitor({
-  output = "DP-2",
+  output = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631",
   mode = "2560x1440@144.00",
   position = "1920x0",
-  scale = 1,
-  vrr = 0,
-  sdr_min_luminance = 0.2,
-  sdr_max_luminance = 80,
-})
-
-hl.monitor({
-  output = "Unknown-2",
-  mode = "2560x1440@144.00",
-  position = "1920x1440",
   scale = 1,
   vrr = 0,
   sdr_min_luminance = 0.2,
@@ -61,7 +51,7 @@ if type(o) == "table" and type(o.workspaces) == "table" and type(o.workspaces.re
 
   -- The plan's persistent workspaces. Hyprland keeps one on the monitor its
   -- rule names and moves it back after a move (#123).
-  local persistent = {}
+  local persistent = { ["1"] = true, ["2"] = true, ["4"] = true, ["5"] = true, ["6"] = true, ["7"] = true }
 
   local function action(expression, fn)
     o.bind_expressions[fn] = expression
@@ -118,13 +108,13 @@ if type(o) == "table" and type(o.workspaces) == "table" and type(o.workspaces.re
   end
 end
 
-hl.workspace_rule({ workspace = "1", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
-hl.workspace_rule({ workspace = "2", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
+hl.workspace_rule({ workspace = "1", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL", default = true, persistent = true })
+hl.workspace_rule({ workspace = "2", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL", persistent = true })
 hl.workspace_rule({ workspace = "3", monitor = "desc:Dell Inc. DELL U2414H 292K473T11EL" })
-hl.workspace_rule({ workspace = "4", monitor = "DP-2" })
-hl.workspace_rule({ workspace = "5", monitor = "DP-2" })
-hl.workspace_rule({ workspace = "6", monitor = "DP-2" })
-hl.workspace_rule({ workspace = "7", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
+hl.workspace_rule({ workspace = "4", monitor = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631", default = true, persistent = true })
+hl.workspace_rule({ workspace = "5", monitor = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631", persistent = true })
+hl.workspace_rule({ workspace = "6", monitor = "desc:Razer Taiwan Co. Ltd. RZ39-0276 2030V04400631", persistent = true })
+hl.workspace_rule({ workspace = "7", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL", default = true, persistent = true })
 hl.workspace_rule({ workspace = "8", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
 hl.workspace_rule({ workspace = "9", monitor = "desc:Dell Inc. DELL U2311H HV8XP13H17DL" })
 
