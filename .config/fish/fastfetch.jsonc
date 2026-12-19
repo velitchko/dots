@@ -13,6 +13,11 @@
     { "type": "custom", "format": "{#blue}◆  SYSTEM ───────────────────────{#}" },
     { "type": "os", "key": "  OS" },
     { "type": "kernel", "key": "  Kernel", "format": "{release}" },
+    // The local pacman database is normally created during Arch installation.
+    {
+      "type": "command", "key": "  OS age",
+      "text": "born=$(stat -c %W /var/lib/pacman/local 2>/dev/null); now=$(date +%s); if [ ${born:-0} -gt 0 ] && [ $born -le $now ]; then days=$(( (now - born) / 86400 )); if [ $days -eq 1 ]; then echo '1 day'; else echo \"$days days\"; fi; else echo unknown; fi"
+    },
     { "type": "uptime", "key": "  Uptime", "format": "{?days}{days}d {?}{hours}h {minutes}m" },
     { "type": "packages", "key": "  Packages" },
     "break",
@@ -21,6 +26,7 @@
     { "type": "display", "key": "  Display", "format": "{width}×{height}{?refresh-rate} · {refresh-rate} Hz{?}" },
     { "type": "terminal", "key": "  Terminal" },
     { "type": "shell", "key": "  Shell" },
+    { "type": "custom", "key": "  Dots", "format": "https://github.com/velitchko/dots" },
     "break",
     { "type": "custom", "format": "{#blue}◆  HARDWARE ─────────────────────{#}" },
     { "type": "cpu", "key": "  CPU", "format": "{name}" },
