@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=vellum
+Exec=xdg-open https://vellum.home.arpa
+Icon=vellum
+Terminal=false
+Categories=Office;

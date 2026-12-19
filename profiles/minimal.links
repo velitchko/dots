@@ -27,6 +27,9 @@ pi/pi-starship.toml          .pi/agent/pi-starship.toml
 .config/applications/nvim.desktop .local/share/applications/nvim.desktop
 .config/applications/refhub.desktop .local/share/applications/refhub.desktop
 .config/applications/refhub.svg .local/share/icons/hicolor/scalable/apps/refhub.svg
+.config/applications/vellum.desktop .local/share/applications/vellum.desktop
+.config/applications/vellum.svg .local/share/icons/hicolor/scalable/apps/vellum.svg
+.config/applications/freetube.desktop .local/share/applications/freetube.desktop
 # Monitor profiles, one per machine, named after its hostname (deathstar = desktop).
 # hyprmoncfgd picks the one whose screens are connected; see README "Display manager".
 .config/hyprmoncfg/profiles  .config/hyprmoncfg/profiles

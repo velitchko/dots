@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=FreeTube
+Comment=Private YouTube client
+TryExec=freetube
+Exec=freetube %U
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Icon=multimedia-player
+StartupWMClass=FreeTube
+MimeType=x-scheme-handler/freetube;
