@@ -318,6 +318,13 @@ EOF
         } | kset "$qd/qt6ct.conf"
     fi
 
+    # nomacs defaults to Light-Theme.css, which overrides the Qt palette.
+    # Select System once; preserve any explicitly chosen theme.
+    local nomacs_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/nomacs/Image Lounge.conf"
+    if command -v nomacs >/dev/null && ! grep -q '^themeName312=' "$nomacs_cfg" 2>/dev/null; then
+        printf 'DisplaySettings\tthemeName312\tSystem.css\n' | kset "$nomacs_cfg"
+    fi
+
     # Starship: repo config + a generated [palettes.kessel] (fish points STARSHIP_CONFIG here)
     local SREPO="$HOME/.config/starship.toml"
     if [[ -r $SREPO ]]; then

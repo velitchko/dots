@@ -14,8 +14,7 @@ witr
 wiki-tui
 # Image viewer: gwenview's browse-mode toolbar stays light regardless of
 # theme or Qt style (a gwenview-specific limitation outside full Plasma).
-# nomacs has its own theme setting instead — set it to "System" in its
-# settings (Ctrl+Shift+P) to follow the desktop palette.
+# theme.sh selects nomacs' System theme to follow the Qt desktop palette.
 nomacs
 # Colour emoji: .config/fontconfig/fonts.conf asks for Noto Color Emoji by
 # name (noto-fonts-emoji in pkglist.txt); this AUR package supplies the

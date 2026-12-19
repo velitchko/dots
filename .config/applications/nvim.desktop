@@ -1,5 +1,7 @@
 [Desktop Entry]
 Name=Neovim
+# MIME handler only; the package supplies org.neovim.nvim.desktop for Fuzzel.
+NoDisplay=true
 GenericName=Text Editor
 Comment=Edit text files
 TryExec=nvim
