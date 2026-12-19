@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=refhub.io
+Exec=xdg-open https://refhub.io
+Icon=refhub
+Terminal=false
+Categories=Office;

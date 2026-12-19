@@ -25,6 +25,8 @@ pi/pi-starship.toml          .pi/agent/pi-starship.toml
 # Default handler for text/code/config files (double-click in Dolphin, xdg-open):
 # opens in kitty running nvim. Defaults themselves are set by install.sh --apply-config.
 .config/applications/nvim.desktop .local/share/applications/nvim.desktop
+.config/applications/refhub.desktop .local/share/applications/refhub.desktop
+.config/applications/refhub.svg .local/share/icons/hicolor/scalable/apps/refhub.svg
 # Monitor profiles, one per machine, named after its hostname (deathstar = desktop).
 # hyprmoncfgd picks the one whose screens are connected; see README "Display manager".
 .config/hyprmoncfg/profiles  .config/hyprmoncfg/profiles
