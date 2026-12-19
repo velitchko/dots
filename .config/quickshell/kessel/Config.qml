@@ -26,7 +26,7 @@ Singleton {
     // Names exactly as in Thunderbird; each needs "Offline support" ticked there.
     // Empty list = every enabled calendar that is cached.
     readonly property bool calendarEnabled: true
-    readonly property list<string> calendarNames: ["[VF]", "proton", "C-3PO"]
+    readonly property list<string> calendarNames: ["[VF]", "proton", "C-3PO", "velitchko@proton", "c3po"]
     readonly property int calendarRefreshMin: 5
     readonly property int calendarReminderMin: 10     // notification this long before a timed event (0 = off)
     readonly property int calendarChipMin: 30         // "next event" chip beside the island from this long before
