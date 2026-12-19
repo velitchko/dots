@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Optional desktop hardware: ./install.sh --with-desktop
+# Theme lighting (scripts/desktop/rgb.sh). I2C devices such as RAM and GPUs
+# may also need membership in the i2c group and the i2c-dev module loaded.
+openrgb

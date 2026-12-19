@@ -17,7 +17,7 @@ Each entry in `profiles/minimal.links` is a symlink from `~` into the repository
 
 - Official repos first (`pkglist.txt`). AUR only via `pkglist-aur.txt` and an explicit `--with-aur` (yay). No Flatpak or Snap.
 - Every command the dots call comes from a package list. Undeclared runtime dependencies get a commented entry (e.g. `gtk4-layer-shell` for OmniGlyph).
-- Hardware extras (`pkglist-laptop.txt`) are opt-in, and their services are never enabled automatically.
+- Hardware extras (`pkglist-laptop.txt`, `pkglist-desktop.txt`) are opt-in, and their services are never enabled automatically.
 
 ## Hyprland: modular Lua
 

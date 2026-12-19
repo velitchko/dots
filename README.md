@@ -58,6 +58,7 @@ Log out and back in once. Then see **Laptop** and **Translation** below if you w
 | --- | --- |
 | `--apply-config` | Link configs into `~` (anything replaced is backed up) and generate the theme |
 | `--with-aur` | AUR extras via yay (installs yay if needed): OmniGlyph emoji picker, Bibata cursor, hyprmoncfg display manager |
+| `--with-desktop` | OpenRGB for theme lighting at login (skipped on base and laptop installs) |
 | `--with-laptop` | Bluetooth, power profiles, laptop audio firmware (see **Laptop**) |
 | `--with-translate` | Offline translation (see **Translation**) |
 | `--with-tex` | Full TeX Live for LaTeX in Neovim (~2.8 GB) |

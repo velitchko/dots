@@ -6,6 +6,7 @@
 #   ./install.sh --profile minimal                                       # official packages only
 #   ./install.sh --profile minimal --apply-config                        # + deploy config links
 #   ./install.sh --with-aur                                              # + optional AUR (yay)
+#   ./install.sh --with-desktop                                          # + OpenRGB lighting
 #   ./install.sh --with-laptop                                           # + bluez, power-profiles-daemon
 #   ./install.sh --with-tex                                              # + full TeX Live for Neovim (~2.8 GB)
 #   ./install.sh --with-translate                                        # + offline translation (downloads models)
@@ -26,9 +27,9 @@ source "$REPO/installer/config.sh"
 source "$REPO/installer/checks.sh"
 
 PROFILE=minimal
-WITH_AUR=0 WITH_TEX=0 WITH_LAPTOP=0 WITH_TRANSLATE=0 WITH_DEV=0 WITH_PI=0 APPLY_CONFIG=0 SET_SHELL=0 CHECK_ONLY=0 ROLLBACK=0 ROLLBACK_TS="" SKIP_PACKAGES=0
+WITH_AUR=0 WITH_TEX=0 WITH_DESKTOP=0 WITH_LAPTOP=0 WITH_TRANSLATE=0 WITH_DEV=0 WITH_PI=0 APPLY_CONFIG=0 SET_SHELL=0 CHECK_ONLY=0 ROLLBACK=0 ROLLBACK_TS="" SKIP_PACKAGES=0
 
-usage() { sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while (( $# )); do
     case $1 in
@@ -36,6 +37,7 @@ while (( $# )); do
         --profile)       PROFILE="${2:?--profile needs a value}"; shift ;;
         --profile=*)     PROFILE="${1#*=}" ;;
         --with-aur)      WITH_AUR=1 ;;
+        --with-desktop)  WITH_DESKTOP=1 ;;
         --with-laptop)   WITH_LAPTOP=1 ;;
         --with-tex)      WITH_TEX=1 ;;
         --with-translate) WITH_TRANSLATE=1 ;;
@@ -63,6 +65,7 @@ if (( CHECK_ONLY )); then step_check; exit $?; fi
 
 (( SKIP_PACKAGES )) || step_packages
 (( WITH_AUR )) && { step_aur || warn "AUR step incomplete"; }
+(( WITH_DESKTOP )) && step_packages pkglist-desktop.txt "Desktop extras (--with-desktop)"
 (( WITH_LAPTOP )) && step_laptop
 (( WITH_TEX )) && step_tex
 (( WITH_DEV )) && { step_dev || warn "dev step incomplete"; }

@@ -12,8 +12,8 @@ missing_pkgs() {
 }
 
 step_packages() {
-    local manifest="$REPO/pkglist.txt"
-    step "Official packages ($(read_manifest "$manifest" | wc -l) in pkglist.txt)"
+    local manifest="$REPO/${1:-pkglist.txt}"
+    step "${2:-Official packages} ($(read_manifest "$manifest" | wc -l) in ${manifest##*/})"
     local missing p
     mapfile -t missing < <(missing_pkgs "$manifest")
     if (( ${#missing[@]} == 0 )); then

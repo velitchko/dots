@@ -36,7 +36,7 @@ Feature requests are welcome too. Explain the problem first, not only the featur
 1. **Fork and branch** from `main` (`fix/short-name` or `feat/short-name`). Keep one topic per PR.
 2. **Follow the structure** described in `AGENTS.md`:
    - New config is linked via `profiles/minimal.links`, not copied by hand.
-   - New dependencies go into `pkglist.txt` (official), `pkglist-aur.txt` (optional AUR) or `pkglist-laptop.txt`, with a comment saying why.
+   - New dependencies go into `pkglist.txt` (official), `pkglist-aur.txt` (optional AUR) or a hardware manifest (`pkglist-laptop.txt`, `pkglist-desktop.txt`), with a comment saying why.
    - Keybinds only in `.config/hypr/keybinds.lua`, then `scripts/gen-shortcuts.sh`.
    - Colors only through `scripts/theme.sh` / `Theme.qml`. No hard-coded colors in components.
    - Island features: logic in `services/`, visuals in `ui/` or `components/`, and a Quickshell-independent fallback for anything on a key.

@@ -12,7 +12,7 @@ Personal Arch Linux + **Hyprland (Lua config, 0.57+)** + **Quickshell** desktop 
 | --- | --- |
 | `install.sh`, `installer/*.sh` | Idempotent installer: `common` (helpers, `run`/dry-run), `packages` (pacman/yay/laptop/translate), `config` (symlinks, backups, rollback, gsettings, theme init), `checks` |
 | `profiles/minimal.links` | **Which repo paths are linked where.** Add new config here, not by hand |
-| `pkglist.txt` · `pkglist-aur.txt` · `pkglist-laptop.txt` · `pkglist-dev.txt` · `pkglist-dev-aur.txt` · `npm-dev.txt` | Official · optional AUR (`--with-aur`) · laptop extras (`--with-laptop`) · dev toolchain (`--with-dev`; its AUR part only with `--with-aur` too; npm CLIs go to `~/.local`, never sudo). Every command the dots call must come from one of these |
+| `pkglist.txt` · `pkglist-aur.txt` · `pkglist-laptop.txt` · `pkglist-desktop.txt` · `pkglist-dev.txt` · `pkglist-dev-aur.txt` · `npm-dev.txt` | Official · optional AUR (`--with-aur`) · laptop extras (`--with-laptop`) · desktop extras (`--with-desktop`) · dev toolchain (`--with-dev`; its AUR part only with `--with-aur` too; npm CLIs go to `~/.local`, never sudo). Every command the dots call must come from one of these |
 | `pi/` | Pi coding agent (`--with-pi`): `packages.txt` = pinned pi packages, `kessel/` = our local pi package (extensions incl. vendored MIT pi examples, prompts). Loaded from the repo in place. Never put `~/.pi/agent/{auth,models}.json` here: they hold keys |
 | `.config/hypr/hyprland.lua` | Tiny loader. Modules: `monitors` `env` `general` `input` `workspaces` `exec` `keybinds` `custom` |
 | `.config/hypr/keybinds.lua` | **The single keybind registry** (data only). `lib/binder.lua` turns it into binds + the `SUPER+/` list + `docs/SHORTCUTS.md` |

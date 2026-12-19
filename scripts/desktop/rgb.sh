@@ -14,12 +14,16 @@
 # The SDK server listens on 127.0.0.1 only. Logs: $XDG_RUNTIME_DIR/kessel-rgb/.
 set -euo pipefail
 
+# Login runs this on every machine; OpenRGB is opt-in via --with-desktop.
+if ! command -v openrgb >/dev/null; then
+    [[ ${1:-} == start ]] || echo "rgb.sh: install OpenRGB with ./install.sh --with-desktop" >&2
+    exit 0
+fi
+
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 run="${XDG_RUNTIME_DIR:-/tmp}/kessel-rgb"
 mkdir -p "$run"
 port=6742
-
-command -v openrgb >/dev/null || { echo "rgb.sh: openrgb is not installed" >&2; exit 0; }
 
 alive() { [[ -f "$run/$1.pid" ]] && kill -0 "$(cat "$run/$1.pid")" 2>/dev/null; }
 
