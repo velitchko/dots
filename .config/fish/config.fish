@@ -5,7 +5,12 @@
 # PATH (~/.local/bin, npm, pnpm, cargo, go, …): conf.d/paths.fish
 
 if status is-interactive
-    set -g fish_greeting                      # no greeting
+    set -g fish_greeting
+    if command -q fastfetch
+        # Follow the config symlink to the bundled ANSI logo.
+        set -l config_dir (path dirname (path resolve (status filename)))
+        fastfetch --file-raw "$config_dir/refhub.txt"
+    end
 
     # Starship with a transient prompt (old prompts collapse to the glyph).
     # The plain Linux console can't draw the Nerd Font pills, so skip it there.
