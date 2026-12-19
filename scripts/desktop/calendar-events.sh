@@ -41,7 +41,10 @@ def fail(msg):
 def profile_dir():
     if os.environ.get("KESSEL_TB_PROFILE"):
         return Path(os.environ["KESSEL_TB_PROFILE"])
-    base = Path.home() / ".thunderbird"
+    config = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+    base = Path(config) / "thunderbird"
+    if not (base / "profiles.ini").is_file():
+        base = Path.home() / ".thunderbird"
     ini = configparser.ConfigParser()
     if not ini.read(base / "profiles.ini"):
         return None
