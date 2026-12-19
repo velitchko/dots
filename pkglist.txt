@@ -85,6 +85,7 @@ gimp                    # PhotoGIMP preset: run ~/Scripts/photogimp-setup.sh onc
 obs-studio
 qbittorrent
 thunderbird
+protonmail-bridge       # local IMAP/SMTP; opt-in background service in services/README.md
 vlc
 vlc-plugin-ffmpeg
 vlc-plugins-all
