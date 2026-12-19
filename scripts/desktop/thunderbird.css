@@ -15,7 +15,7 @@
     --color-surface-border: $overlay !important;
     --color-text-base: $text !important;
     --tabs-toolbar-background-color: $bg !important;
-    --sidebar-background: $surface !important;
+    --sidebar-background: $bg !important;
     --sidebar-color: $text !important;
     --tree-view-color: $text !important;
     --selected-item-color: $accent !important;
@@ -25,12 +25,9 @@
     --focus-outline-color: $accent !important;
   }
   #tabs-toolbar, #unifiedToolbarContainer, #unifiedToolbar,
-  #threadPane, #threadTree, #messagePane, #messageHeader {
-    background: $bg !important;
-    color: $text !important;
-  }
+  #threadPane, #threadTree, #messagePane, #messageHeader,
   #spacesToolbar, #folderPane, #folderTree, #folderPaneHeaderBar {
-    background: $surface !important;
+    background: $bg !important;
     color: $text !important;
   }
   #folderTree {
