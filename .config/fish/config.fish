@@ -9,7 +9,7 @@ if status is-interactive
     if command -q fastfetch
         # Follow the config symlink to the bundled ANSI logo.
         set -l config_dir (path dirname (path resolve (status filename)))
-        fastfetch --file-raw "$config_dir/refhub.txt"
+        fastfetch --config "$config_dir/fastfetch.jsonc" --file-raw "$config_dir/refhub.txt"
     end
 
     # Starship with a transient prompt (old prompts collapse to the glyph).

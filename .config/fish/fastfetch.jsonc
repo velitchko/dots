@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+{
+  // theme.sh maps Kitty's blue, cyan and magenta to primary, secondary and tertiary.
+  "display": {
+    "color": { "keys": "cyan", "title": "blue" },
+    "key": { "width": 13 },
+    "percent": { "type": 1 },
+    "separator": "  "
+  },
+  "modules": [
+    "title",
+    "break",
+    { "type": "custom", "format": "{#blue}◆  SYSTEM ───────────────────────{#}" },
+    { "type": "os", "key": "  OS" },
+    { "type": "kernel", "key": "  Kernel", "format": "{release}" },
+    { "type": "uptime", "key": "  Uptime", "format": "{?days}{days}d {?}{hours}h {minutes}m" },
+    { "type": "packages", "key": "  Packages" },
+    "break",
+    { "type": "custom", "format": "{#blue}◆  SESSION ──────────────────────{#}" },
+    { "type": "wm", "key": "  Desktop" },
+    { "type": "display", "key": "  Display", "format": "{width}×{height}{?refresh-rate} · {refresh-rate} Hz{?}" },
+    { "type": "terminal", "key": "  Terminal" },
+    { "type": "shell", "key": "  Shell" },
+    "break",
+    { "type": "custom", "format": "{#blue}◆  HARDWARE ─────────────────────{#}" },
+    { "type": "cpu", "key": "  CPU", "format": "{name}" },
+    { "type": "gpu", "key": "  GPU", "format": "{name}" },
+    { "type": "memory", "key": "  Memory", "format": "{used} / {total}  {#magenta}{percentage}{#}" },
+    { "type": "disk", "key": "  Root", "folders": "/", "format": "{size-used} / {size-total}  {#magenta}{size-percentage}{#}" },
+    { "type": "battery", "key": "  Battery", "format": "{#magenta}{capacity}{#}{?status} · {status}{?}" },
+    "break",
+    { "type": "custom", "format": "  {#blue}● ● ●{#}  {#cyan}● ● ●{#}  {#magenta}● ● ●{#}" }
+  ]
+}
