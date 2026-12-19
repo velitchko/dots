@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+@media (forced-colors: none) {
+  :root {
+    color-scheme: $mode !important;
+    --toolbar-color-scheme: $mode !important;
+    --lwt-accent-color: $bg !important;
+    --lwt-accent-color-inactive: $bg !important;
+    --toolbox-background-color: $bg !important;
+    --toolbox-background-color-inactive: $bg !important;
+    --toolbox-text-color: $text !important;
+    --toolbox-text-color-inactive: $subtext !important;
+    --toolbar-background-color: $bg !important;
+    --toolbar-text-color: $text !important;
+    --toolbarbutton-icon-fill: $text !important;
+    --toolbarbutton-background-color-hover: $overlay !important;
+    --tab-background-color-selected: $surface2 !important;
+    --tab-text-color-selected: $text !important;
+    --tab-background-color-hover: $overlay !important;
+    --sidebar-background-color: $surface !important;
+    --sidebar-text-color: $text !important;
+    --focus-outline-color: $accent !important;
+    --chrome-content-separator-color: $overlay !important;
+  }
+  #navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar {
+    background: $bg !important;
+    color: $text !important;
+  }
+  .tab-background[selected] { box-shadow: inset 0 2px $accent !important; }
+  #urlbar, #searchbar, #sidebar-box, #sidebar-main {
+    color: $text !important;
+  }
+  #urlbar-background, #searchbar, #sidebar-box, #sidebar-main {
+    background: $surface !important;
+  }
+  #urlbar[focused] > #urlbar-background { border-color: $accent !important; }
+  panel, menupopup {
+    --panel-background: $surface !important;
+    --panel-color: $text !important;
+    --panel-border-color: $overlay !important;
+  }
+}

@@ -34,8 +34,7 @@ if [[ -z ${WAYLAND_DISPLAY:-} ]]; then   # awww finds its daemon by the Wayland 
 fi
 
 # GTK3 theme. adw-gtk3 reads the libadwaita colour names that gtk.css defines below,
-# so GTK3 apps (and Firefox's default "System theme", which follows GTK) pick up the
-# wallpaper colours. Plain Adwaita ignores most of them.
+# so GTK3 apps pick up the wallpaper colours. Plain Adwaita ignores most of them.
 gtk_theme() {
     local d
     for d in "$HOME/.local/share/themes" "$HOME/.themes" /usr/share/themes; do
@@ -501,6 +500,10 @@ rules = [
 ]
 EOY
     fi
+
+    # Mozilla paints its own chrome. A profile issue must not block desktop updates.
+    python3 "$(dirname "$(readlink -f "$0")")/mozilla.py" "$STATE/colors.json" ||
+        echo 'theme.sh: Mozilla theme update failed' >&2
 
     # GTK 4 / libadwaita (OmniGlyph, …) and GTK 3: named colours from the palette
     local gtkcss

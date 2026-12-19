@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+@media (forced-colors: none) {
+  :root {
+    color-scheme: $mode !important;
+    --layout-background-0: $bg !important;
+    --layout-background-1: $bg !important;
+    --layout-background-2: $surface !important;
+    --layout-background-3: $surface2 !important;
+    --layout-color-1: $text !important;
+    --layout-color-2: $subtext !important;
+    --color-surface-base: $bg !important;
+    --color-surface-deep: $bg !important;
+    --color-surface-subtle: $surface !important;
+    --color-surface-raised: $surface2 !important;
+    --color-surface-border: $overlay !important;
+    --color-text-base: $text !important;
+    --tabs-toolbar-background-color: $bg !important;
+    --sidebar-background: $surface !important;
+    --sidebar-color: $text !important;
+    --tree-view-color: $text !important;
+    --selected-item-color: $accent !important;
+    --selected-item-text-color: $bg !important;
+    --listbox-focused-selected-bg: $accent !important;
+    --listbox-selected-color: $bg !important;
+    --focus-outline-color: $accent !important;
+  }
+  #tabs-toolbar, #unifiedToolbarContainer, #unifiedToolbar,
+  #threadPane, #threadTree, #messagePane, #messageHeader {
+    background: $bg !important;
+    color: $text !important;
+  }
+  #spacesToolbar, #folderPane, #folderTree, #folderPaneHeaderBar {
+    background: $surface !important;
+    color: $text !important;
+  }
+  #folderTree {
+    --treeitem-background-hover: $overlay !important;
+    --treeitem-background-selected: $surface2 !important;
+    --treeitem-background-active: $accent !important;
+  }
+  panel, menupopup {
+    --panel-background: $surface !important;
+    --panel-color: $text !important;
+    --panel-border-color: $overlay !important;
+  }
+}
