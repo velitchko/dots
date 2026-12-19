@@ -82,6 +82,8 @@ obs-studio
 qbittorrent
 thunderbird
 protonmail-bridge       # local IMAP/SMTP; opt-in background service in services/README.md
+glib2                   # gdbus waits for Secret Service before Bridge starts
+kwallet                 # Secret Service provider for Bridge's encrypted vault
 vlc
 vlc-plugin-ffmpeg
 vlc-plugins-all
