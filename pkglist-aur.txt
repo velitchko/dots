@@ -10,6 +10,7 @@ deezer
 freetube-bin
 fluffychat
 projecteur
+stremio
 witr
 wiki-tui
 # Image viewer: gwenview's browse-mode toolbar stays light regardless of
