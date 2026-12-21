@@ -39,18 +39,30 @@ Singleton {
 for c in /sys/class/drm/card[0-9]*; do
   case "$c" in *-*) continue;; esac
   d="$c/device"; [ -e "$d/driver" ] || continue
-  drv=$(basename "$(readlink "$d/driver")")
+  link=$(readlink "$d/driver") || continue
+  drv=\${link##*/}
   case "$drv" in nvidia|amdgpu|i915|xe) ;; *) continue;; esac
-  if [ "$(cat "$d/power/runtime_status" 2>/dev/null)" = suspended ]; then echo "$drv||||||off"; continue; fi
-  t=$(cat "$d"/hwmon/hwmon*/temp*_input 2>/dev/null | sort -n | tail -1)
+  if read -r state 2>/dev/null < "$d/power/runtime_status" && [ "$state" = suspended ]; then echo "$drv||||||off"; continue; fi
+  # NVIDIA gets its temperature from nvidia-smi. Use builtins for sysfs.
+  t=
+  if [ "$drv" != nvidia ]; then
+    for sensor in "$d"/hwmon/hwmon*/temp*_input; do
+      read -r v 2>/dev/null < "$sensor" || continue
+      if [ -z "$t" ] || [ "$v" -gt "$t" ]; then t=$v; fi
+    done
+  fi
   case "$drv" in
     nvidia)
       command -v nvidia-smi >/dev/null || continue
       nvidia-smi --id="$(basename "$(readlink -f "$d")")" --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits 2>/dev/null |
         awk -F', ' '{ printf "nvidia|%s|%s|%.0f|%.0f|%.0f|on\\n", $1, $2, $3*1048576, $4*1048576, $5*1000 }' ;;
     amdgpu)
-      n=$(cat "$d/product_name" 2>/dev/null); [ -n "$n" ] || n="AMD GPU"
-      echo "amdgpu|$n|$(cat "$d/gpu_busy_percent" 2>/dev/null)|$(cat "$d/mem_info_vram_used" 2>/dev/null)|$(cat "$d/mem_info_vram_total" 2>/dev/null)|$t|on" ;;
+      read -r n 2>/dev/null < "$d/product_name" || n=
+      [ -n "$n" ] || n="AMD GPU"
+      read -r busy 2>/dev/null < "$d/gpu_busy_percent" || busy=
+      read -r used 2>/dev/null < "$d/mem_info_vram_used" || used=
+      read -r total 2>/dev/null < "$d/mem_info_vram_total" || total=
+      echo "amdgpu|$n|$busy|$used|$total|$t|on" ;;
     *)
       echo "$drv|Intel GPU||||$t|on" ;;
   esac

@@ -37,7 +37,19 @@ Singleton {
 
     Process {
         id: tempProc
-        command: ["sh", "-c", 'for h in /sys/class/hwmon/hwmon*; do n=$(cat "$h/name" 2>/dev/null); case $n in coretemp|k10temp|zenpower|cpu_thermal|acpitz|thinkpad|soc_thermal) for t in "$h"/temp*_input; do [ -r "$t" ] && cat "$t"; done;; esac; done; for z in /sys/class/thermal/thermal_zone*; do case "$(cat "$z/type" 2>/dev/null)" in *x86_pkg*|*cpu*|*acpitz*|*soc*) cat "$z/temp" 2>/dev/null;; esac; done']
+        // Builtins only: don't fork cat for every sensor on every poll.
+        command: ["sh", "-c", `
+exec 2>/dev/null
+for h in /sys/class/hwmon/hwmon*; do
+  read -r name < "$h/name" || continue
+  case "$name" in coretemp|k10temp|zenpower|cpu_thermal|acpitz|thinkpad|soc_thermal)
+    for t in "$h"/temp*_input; do read -r value < "$t" && echo "$value"; done;;
+  esac
+done
+for z in /sys/class/thermal/thermal_zone*; do
+  read -r type < "$z/type" || continue
+  case "$type" in *x86_pkg*|*cpu*|*acpitz*|*soc*) read -r value < "$z/temp" && echo "$value";; esac
+done`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const v = text.split("\n").map(Number).filter(n => n > 1000 && n < 125000)
@@ -48,11 +60,11 @@ Singleton {
     }
     Process {
         id: diskProc
-        command: ["sh", "-c", "df -B1 --output=source,target,size,used -x tmpfs -x devtmpfs -x efivarfs -x overlay -x squashfs 2>/dev/null | tail -n +2"]
+        command: ["df", "-B1", "--output=source,target,size,used", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const seen = {}, out = []
-                for (const l of text.split("\n")) {
+                for (const l of text.split("\n").slice(1)) { // skip df header
                     const f = l.trim().split(/\s+/)
                     if (f.length < 4 || seen[f[0]] || f[1].startsWith("/boot") || f[1] === "/efi") continue
                     seen[f[0]] = true
