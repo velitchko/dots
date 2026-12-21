@@ -40,7 +40,7 @@ Item {
                 size: Theme.fontSmall + 0.5
                 anchors.verticalCenter: parent.verticalCenter
             }
-            EqBars { playing: Media.playing; anchors.verticalCenter: parent.verticalCenter }
+            EqBars { playing: visible && IslandState.shown && Media.playing; anchors.verticalCenter: parent.verticalCenter }
           }
         }
 

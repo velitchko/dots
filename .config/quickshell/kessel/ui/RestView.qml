@@ -39,7 +39,7 @@ View {
     Slot { on: root.cur === overview; implicitWidth: overview.implicitWidth; implicitHeight: overview.implicitHeight; width: implicitWidth; height: implicitHeight
            OverviewRow { id: overview } }
     Slot { on: root.cur === music; width: music.implicitWidth; height: music.implicitHeight
-           MusicRow { id: music; active: root.cur === music && root.shown } }
+           MusicRow { id: music; active: root.cur === music && root.shown && IslandState.shown } }
     Slot { on: root.cur === system; width: system.implicitWidth; height: system.implicitHeight
            SystemRow { id: system } }
     Slot { on: root.cur === timeRow; width: timeRow.implicitWidth; height: timeRow.implicitHeight
@@ -70,7 +70,8 @@ View {
         anchors.top: parent.top
         anchors.topMargin: root.height / 2
         property real animatedProgress: Media.progress
-        Behavior on animatedProgress { NumberAnimation { duration: 900 } }
+        // Keep the position current offscreen without animating every tick.
+        Behavior on animatedProgress { enabled: music.active; NumberAnimation { duration: 900 } }
         width: root.width * animatedProgress
         height: root.height / 2
         clip: true

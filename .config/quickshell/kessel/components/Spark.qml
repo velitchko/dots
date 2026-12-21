@@ -20,27 +20,26 @@ Item {
     implicitWidth: count * (barWidth + spacing) - spacing
     height: 16
 
-    readonly property var shown: values.slice(-count)
+    // Stats keeps the history. Drop hidden delegates instead of shifting and
+    // animating every offscreen chart; restore the full window when shown.
+    readonly property var shown: visible ? values.slice(-count) : []
     readonly property real peak: max > 0 ? max : Math.max(1e-6, ...shown, 1e-6)
 
     ListModel { id: histModel }
 
+    property bool ready: false
     function sync() {
         const arr = root.shown
-        if (histModel.count === 0) {
-            for (const x of arr) histModel.append({ v: x })
-        } else if (arr.length === histModel.count) {
+        if (histModel.count && arr.length && (arr.length === histModel.count || arr.length === histModel.count + 1)) {
             histModel.append({ v: arr[arr.length - 1] })
-            histModel.remove(0)
-        } else if (arr.length > histModel.count) {
-            histModel.append({ v: arr[arr.length - 1] })
+            if (histModel.count > arr.length) histModel.remove(0)
         } else {
             histModel.clear()
             for (const x of arr) histModel.append({ v: x })
         }
     }
-    onShownChanged: sync()
-    Component.onCompleted: sync()
+    onShownChanged: if (ready) sync()
+    Component.onCompleted: { ready = true; sync() }
 
     ListView {
         anchors.fill: parent

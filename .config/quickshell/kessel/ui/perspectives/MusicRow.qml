@@ -76,7 +76,7 @@ Item {
                 // spindle hole
                 Rectangle { anchors.centerIn: parent; width: 2.5; height: 2.5; radius: 1.25; color: disc.vinyl }
                 // 33⅓ rpm would be a blur at this size: one calm turn every 6 s; holds its angle on pause
-                RotationAnimation on rotation { running: Media.playing; from: 0; to: 360; duration: 6000; loops: Animation.Infinite }
+                RotationAnimation on rotation { running: root.active && Media.playing; from: 0; to: 360; duration: 6000; loops: Animation.Infinite }
             }
         }
 
