@@ -21,7 +21,12 @@ Singleton {
     Process {
         id: probe
         running: true
-        command: ["sh", "-c", 'cat /etc/hostname 2>/dev/null; getent passwd "$USER" | cut -d: -f5 | cut -d, -f1; cut -d" " -f1 /proc/uptime; [ -s "$HOME/.face" ] && echo face']
+        command: ["bash", "-c", `
+read -r host 2>/dev/null < /etc/hostname || host=
+IFS=: read -r user pass uid gid gecos rest <<< "$(getent passwd "$USER")"
+read -r uptime idle < /proc/uptime
+printf '%s\\n' "$host" "\${gecos%%,*}" "$uptime"
+[ -s "$HOME/.face" ] && echo face`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const l = text.split("\n")

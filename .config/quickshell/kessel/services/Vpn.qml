@@ -51,7 +51,7 @@ Singleton {
     }
     Process {
         id: geoProc
-        command: ["sh", "-c", "curl -s --max-time 3 https://ipinfo.io/json"]
+        command: ["curl", "-s", "--max-time", "3", "https://ipinfo.io/json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (root.geoFor === root.backendKey) {
@@ -80,7 +80,8 @@ Singleton {
         command: ["sh", "-c", `
 if command -v tailscale >/dev/null 2>&1; then
   echo "TSAVAIL=1"
-  timeout 3 tailscale status --json 2>/dev/null
+  # BackendState, Self and ExitNodeStatus are independent of the peer list.
+  timeout 3 tailscale status --json --peers=false 2>/dev/null
 else
   echo "TSAVAIL=0"
 fi
@@ -97,8 +98,13 @@ if command -v openconnect >/dev/null 2>&1; then
 else
   echo "OCAVAIL=0"
 fi
-pgrep -x openconnect >/dev/null 2>&1 && echo "OCPROC=1" || echo "OCPROC=0"
-ip -o link show type tun 2>/dev/null | grep -v ' tailscale0:' | grep -q 'UP' && echo "OCTUN=1" || echo "OCTUN=0"
+if pgrep -x openconnect >/dev/null 2>&1; then
+  echo "OCPROC=1"
+  ip -o link show type tun 2>/dev/null | grep -v ' tailscale0:' | grep -q 'UP' && echo "OCTUN=1" || echo "OCTUN=0"
+else
+  echo "OCPROC=0"
+  echo "OCTUN=0"
+fi
 `]
         stdout: StdioCollector { onStreamFinished: root.parse(text) }
     }
