@@ -32,6 +32,21 @@
     background: $bg !important;
     color: $text !important;
   }
+  /* The frame behind Firefox's clipped page corners inherits the window theme. */
+  #browser, #tabbrowser-tabbox, #tabbrowser-tabpanels {
+    background: $bg !important;
+  }
+  :root:not([inDOMFullscreen], [inFullscreen]) #tabbrowser-tabpanels > :not(.split-view-panel)
+    .browserContainer:not(.responsive-mode .browserContainer) {
+    border: 1px solid $bg !important;
+    border-radius: var(--border-radius-medium, 12px) !important;
+    overflow: clip !important;
+    outline: none !important;
+    box-shadow: none !important;
+    --content-scrollbar-inset-block: var(--border-radius-medium, 12px) !important;
+    --content-scrollbar-inset-inline-start: var(--border-radius-medium, 12px) !important;
+    --content-scrollbar-inset-inline-end: var(--border-radius-medium, 12px) !important;
+  }
   #urlbar, #searchbar { color: $text !important; }
   #urlbar-background, #searchbar {
     background: $surface !important;
