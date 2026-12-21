@@ -9,7 +9,8 @@ Singleton {
     readonly property string dateShort: Qt.formatDateTime(clock.date, "ddd d MMM")
     readonly property string dateLong: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy")
 
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    // Countdown and recording counters have their own on-demand ticks.
+    SystemClock { id: clock; precision: SystemClock.Minutes }
 
     function hms(sec) {
         sec = Math.max(0, Math.floor(sec))

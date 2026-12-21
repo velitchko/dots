@@ -13,7 +13,7 @@ Singleton {
     property int cdPausedLeft: 0
     readonly property bool cdRunning: cdEnd > 0
     readonly property bool cdActive: cdRunning || cdPausedLeft > 0
-    readonly property int cdLeft: cdRunning ? Math.max(0, Math.ceil((cdEnd - Time.now.getTime()) / 1000)) : cdPausedLeft
+    readonly property int cdLeft: cdRunning ? countdown.left : cdPausedLeft
 
     // stopwatch
     property real swStart: 0
@@ -28,10 +28,25 @@ Singleton {
     function swToggle() { if (swRunning) { swAccum += Date.now() - swStart; swStart = 0 } else swStart = Date.now() }
     function swReset() { swStart = 0; swAccum = 0 }
 
-    onCdLeftChanged: {
-        if (cdRunning && cdLeft === 0) {
-            cdEnd = 0
-            Alarm.ring(Time.hms(cdTotal) + " timer")
+    // Align ticks with start/resume, not the next wall-clock second. Use
+    // the deadline rather than decrementing so a suspend doesn't lose time.
+    onCdEndChanged: countdown.updateLeft()
+    Timer {
+        id: countdown
+        property int left: 0
+        onTriggered: updateLeft()
+        function updateLeft() {
+            stop()
+            if (root.cdEnd <= 0) return
+            const ms = root.cdEnd - Date.now()
+            left = Math.max(0, Math.ceil(ms / 1000))
+            if (left === 0) {
+                root.cdEnd = 0
+                Alarm.ring(Time.hms(root.cdTotal) + " timer")
+                return
+            }
+            interval = ms - (left - 1) * 1000
+            start()
         }
     }
     Timer { id: tick; property real now: Date.now(); interval: 100; repeat: true; running: root.swRunning; onTriggered: now = Date.now() }

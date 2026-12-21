@@ -12,7 +12,16 @@ Singleton {
     property bool available: false
     readonly property bool recording: rec.running
     property real startedAt: 0
-    readonly property int elapsed: recording ? Math.floor((Time.now.getTime() - startedAt) / 1000) : 0
+    readonly property int elapsed: recording ? elapsedTick.seconds : 0
+    Timer {
+        id: elapsedTick
+        property int seconds: 0
+        running: root.recording
+        triggeredOnStart: true
+        repeat: true
+        interval: 1000
+        onTriggered: seconds = Math.max(0, Math.floor((Date.now() - root.startedAt) / 1000))
+    }
     property string file: ""
 
     Process {
