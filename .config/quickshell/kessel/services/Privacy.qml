@@ -27,9 +27,7 @@ Singleton {
     readonly property var pwCamPids: Audio.cameras.map(n => (n.properties ?? {})["application.process.id"] ?? "").filter(p => p !== "")
     Process {
         id: camProbe
-        command: ["sh", "-c", 'chain() { p=$1; while [ "${p:-0}" -gt 1 ] 2>/dev/null; do printf "%s " "$p"; p=$(awk "{print \\$4}" /proc/$p/stat 2>/dev/null); done; echo; }; '
-            + 'v=""; for f in /proc/[0-9]*/fd/*; do case "$(readlink "$f" 2>/dev/null)" in /dev/video*) d=${f#/proc/}; v="$v ${d%%/*}";; esac; done; '
-            + 'echo "v4l2:${v:+yes}"; for p in $(printf "%s\n" $v "$@" | sort -u); do chain "$p"; done', "sh"].concat(root.pwCamPids)
+        command: ["python", "-S", Quickshell.env("HOME") + "/.config/hypr/scripts/camera-users.py"].concat(root.pwCamPids)
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
