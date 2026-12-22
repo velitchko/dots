@@ -92,6 +92,7 @@ vlc-plugin-x265
 timeshift
 # Apps bound in keybinds.lua (SUPER+C editor, CTRL+SHIFT+Esc task manager, SUPER+E files, SUPER+O notes)
 dolphin
+kde-cli-tools           # keditfiletype lets Dolphin change default apps in Properties
 kio-extras
 ffmpegthumbs
 archlinux-xdg-menu
