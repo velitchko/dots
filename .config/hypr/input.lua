@@ -2,6 +2,11 @@
 -- Input and devices.
 
 hl.config({
+    -- Match SUPER+Page_Up/Page_Down (r-1/r+1) so swipes can reach
+    -- adjacent workspaces even after their last window closes.
+    gestures = {
+        workspace_swipe_use_r = true,
+    },
     input = {
         -- US, Bulgarian (phonetic) and German. ALT+SHIFT cycles them inside
         -- xkb itself (works everywhere, even with no bind registered); SUPER+ALT+K
@@ -26,12 +31,25 @@ hl.config({
     },
 })
 
--- The built-in "workspace" action swipes between already-existing workspaces
--- only, confirmed via hyprctl: dispatching workspace="r+1" directly DOES
--- create new ones fine (same as SUPER+Page_Down below), but this preset
--- doesn't. Tried routing it through a custom function action twice (see git
--- log) -- both passed --verify-config but didn't actually fire on a real
--- swipe, and there's no way to test the gesture callback signature here
--- without real touchpad hardware. Reverted to the built-in preset: existing-
--- workspaces-only, but at least it works.
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+hl.gesture({ fingers = 3, direction = "pinch", action = "cursor_zoom", mode = "live" })
+
+-- Run discrete actions once on release, ignoring cancelled swipes.
+local function swipe(fingers, direction, run)
+    hl.gesture({
+        fingers = fingers, direction = direction,
+        action = { finish = function(event)
+            if not event.cancelled then run() end
+        end },
+    })
+end
+
+local island = os.getenv("HOME") .. "/.config/hypr/scripts/island-or.sh open "
+swipe(3, "down", function() hl.exec_cmd(island .. "overview") end)
+swipe(3, "up", function() hl.dispatch(hl.dsp.workspace.toggle_special("scratch")) end)
+swipe(4, "down", function() hl.exec_cmd(island .. "launcher -- fuzzel") end)
+swipe(4, "up", function() hl.exec_cmd(island .. "control") end)
+
+-- Follow the window in the same direction as a three-finger workspace swipe.
+swipe(4, "left", function() hl.dispatch(hl.dsp.window.move({ workspace = "r+1" })) end)
+swipe(4, "right", function() hl.dispatch(hl.dsp.window.move({ workspace = "r-1" })) end)
