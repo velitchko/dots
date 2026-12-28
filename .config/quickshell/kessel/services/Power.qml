@@ -12,7 +12,10 @@ Singleton {
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: (battery?.isLaptopBattery ?? false) && (battery?.isPresent ?? false)
     readonly property real percent: hasBattery ? battery.percentage : 0     // 0..1
-    readonly property bool charging: hasBattery && !UPower.onBattery
+    // AC presence can be stale and doesn't tell us whether the battery is charging.
+    readonly property int batteryState: hasBattery ? battery.state : UPowerDeviceState.Unknown
+    readonly property bool charging: batteryState === UPowerDeviceState.Charging
+    readonly property bool discharging: batteryState === UPowerDeviceState.Discharging
     // Time left. UPower's timeToEmpty/timeToFull follow the *instantaneous*
     // power draw, so they jump with every load spike. We average the draw
     // (exponential moving average) and round the result ("3 h 15 min").
@@ -34,12 +37,13 @@ Singleton {
         avgRate = samples === 0 ? r : avgRate + 0.15 * (r - avgRate)
         samples++
     }
-    onChargingChanged: { avgRate = 0; samples = 0; lastEnergy = -1; sample(); if (charging) lowBatteryNotified = false }
+    onBatteryStateChanged: { avgRate = 0; samples = 0; lastEnergy = -1; sample() }
+    onChargingChanged: if (charging) lowBatteryNotified = false
     Connections { target: root.battery; ignoreUnknownSignals: true; function onChangeRateChanged() { root.sample() } }
     Timer { interval: 10000; repeat: true; running: root.hasBattery; triggeredOnStart: true; onTriggered: root.sample() }
     readonly property bool settled: samples >= 3
     readonly property real secondsLeft: {
-        if (!hasBattery) return 0
+        if (!charging && !discharging) return 0
         if (settled && avgRate > 0) {
             const e = battery.energy ?? 0, cap = battery.energyCapacity ?? 0
             return (charging ? Math.max(0, cap - e) : e) / avgRate * 3600
@@ -55,6 +59,9 @@ Singleton {
         return m === 0 ? h + " h" : h + " h " + m + " min"
     }
     readonly property string timeLeft: !hasBattery ? ""
+        : batteryState === UPowerDeviceState.FullyCharged ? "Full"
+        : batteryState === UPowerDeviceState.PendingCharge ? "Not charging"
+        : batteryState === UPowerDeviceState.PendingDischarge ? "Idle"
         : charging ? (percent >= 0.995 ? "Full" : secondsLeft > 0 ? duration(secondsLeft) + " to full" : "Charging")
         : (secondsLeft > 0 ? duration(secondsLeft) + " left" : "Estimating…")
     readonly property string icon: charging ? Icons.batCharging
@@ -69,7 +76,7 @@ Singleton {
     property bool lowBatteryNotified: false
     onPercentChanged: {
         const pct = Math.round(percent * 100)
-        if (!charging && pct <= lowBatteryThreshold && !lowBatteryNotified) {
+        if (discharging && pct <= lowBatteryThreshold && !lowBatteryNotified) {
             lowBatteryNotified = true
             Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Battery",
                 "Battery low", pct + "% left" + (timeLeft ? " — " + timeLeft : "")])
