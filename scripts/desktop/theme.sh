@@ -195,8 +195,8 @@ background $KITTY_BG
 foreground $TEXT
 cursor $A
 cursor_text_color $BG
-selection_background $OVERLAY
-selection_foreground $TEXT
+selection_background $P
+selection_foreground $ONP
 url_color $A
 active_border_color $A
 inactive_border_color $OVERLAY
