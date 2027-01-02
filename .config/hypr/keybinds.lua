@@ -31,6 +31,7 @@ local apps = {
     launcher = "fuzzel",
     browser  = S .. "browser.sh",
     editor   = S .. "editor.sh",
+    pi       = "kitty -e fish -lc 'exec pi'",
     mixer    = "pavucontrol",
     taskmgr  = "kitty --class htop -e htop",
     files    = "dolphin",
@@ -53,6 +54,7 @@ add { group = "Apps", keys = "SUPER + T",              exec = apps.terminal, des
 add { group = "Apps", keys = "CTRL + ALT + T",         exec = apps.terminal, desc = "Terminal (kitty)", hidden = true }
 add { group = "Apps", keys = "SUPER + SHIFT + Return", exec = apps.recovery, desc = "Recovery shell (kitty + plain bash)" }
 add { group = "Apps", keys = "SUPER + C",              exec = apps.editor,   desc = "Code editor (Neovim)" }
+add { group = "Apps", keys = "SUPER + SHIFT + P",     exec = apps.pi,       desc = "Pi coding agent" }
 add { group = "Apps", keys = "SUPER + W",              exec = apps.browser,  desc = "Web browser" }
 add { group = "Apps", keys = "SUPER + E",              exec = apps.files,    desc = "File manager (Dolphin)" }
 add { group = "Apps", keys = "SUPER + O",              exec = apps.obsidian, desc = "Obsidian (notes)" }

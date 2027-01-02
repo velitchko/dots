@@ -10,6 +10,7 @@
 | `SUPER + ALT + Return` | Terminal below (horizontal split) |
 | `SUPER + SHIFT + Return` | Recovery shell (kitty + plain bash) |
 | `SUPER + C` | Code editor (Neovim) |
+| `SUPER + SHIFT + P` | Pi coding agent |
 | `SUPER + W` | Web browser |
 | `SUPER + E` | File manager (Dolphin) |
 | `SUPER + O` | Obsidian (notes) |
