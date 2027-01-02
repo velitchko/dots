@@ -39,18 +39,30 @@ Singleton {
         else lines.push(tailscaleUp ? "Tailscale mesh · exit off" : "VPN disconnected")
         if (geoIp) lines.push(geoIp + (geoLabel ? " · " + geoLabel : ""))
         if (busy) lines.push("Updating exit route…")
-        else if (tailscaleUp) lines.push(exitNodeSelected ? "Click to disable exit routing" : "Click to enable Tailscale exit routing")
+        else if (tailscaleUp) {
+            lines.push(exitNodeSelected ? "Click to disable · Right-click to switch" : "Click to choose an exit node")
+        }
         else if (tailscaleAvailable) lines.push("Connect Tailscale to use an exit node")
         return lines.join("\n")
     }
+    readonly property string exitScript: Quickshell.env("HOME") + "/.config/hypr/scripts/vpn-exit.sh"
+    signal exitPicked(string device, string node)
     function toggleExit() {
+        if (busy) return
+        if (exitNodeSelected) changeExit(["off"])
+        else IslandState.openPanel("vpn")
+    }
+    function changeExit(args) {
         if (busy || !tailscaleUp) return
-        change.command = [Quickshell.env("HOME") + "/.config/hypr/scripts/vpn-exit.sh", exitNodeSelected ? "off" : "on"]
+        change.command = [exitScript].concat(args)
         change.running = true
     }
     Process {
         id: change
-        onExited: refreshAfterChange.restart()
+        onExited: code => {
+            if (code === 0 && command[1] === "pick") root.exitPicked(command[2], command[3])
+            refreshAfterChange.restart()
+        }
     }
     // Let an in-flight pre-click probe finish before reading the new route.
     Timer {

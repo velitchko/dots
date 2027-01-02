@@ -131,9 +131,13 @@ PanelWindow {
         tint: Vpn.busy || (Vpn.exitNodeSelected && !Vpn.exitNodeActive) ? Theme.yellow : win.catGreen
         active: Vpn.busy || Vpn.fullTunnel || Vpn.exitNodeSelected
         onClicked: Vpn.toggleExit()
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            onTapped: if (!Vpn.busy) IslandState.openPanel("vpn")
+        }
         onHoveredChanged: if (hovered) Vpn.hovered()
         Hint {
-            visible: vpnBtn.hovered
+            visible: vpnBtn.hovered && IslandState.panel !== "vpn"
             text: Vpn.tooltip
         }
     }
@@ -530,6 +534,7 @@ PanelWindow {
                 case "launcher":  return "panels/Launcher.qml"
                 case "clipboard": return "panels/ClipboardPanel.qml"
                 case "control":   return "panels/ControlCenter.qml"
+                case "vpn":       return "panels/VpnPanel.qml"
                 case "notifications": return "panels/NotificationsPanel.qml"
                 case "notes":     return "panels/NotesPanel.qml"
                 case "board":     return "panels/NotesPanel.qml"
