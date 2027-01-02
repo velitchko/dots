@@ -128,14 +128,13 @@ PanelWindow {
         x: pill.x - width - 8
         visible: Vpn.anyBackendAvailable
         icon: Icons.shieldLock
-        tint: win.catGreen
-        active: Vpn.fullTunnel
+        tint: Vpn.busy || (Vpn.exitNodeSelected && !Vpn.exitNodeActive) ? Theme.yellow : win.catGreen
+        active: Vpn.busy || Vpn.fullTunnel || Vpn.exitNodeSelected
+        onClicked: Vpn.toggleExit()
+        onHoveredChanged: if (hovered) Vpn.hovered()
         Hint {
             visible: vpnBtn.hovered
-            text: !Vpn.fullTunnel
-                ? "VPN Disconnected"
-                : (Vpn.exitNodeActive ? "Tailscale exit node" : Vpn.wgInterface !== "" ? `WireGuard (${Vpn.wgInterface})` : "OpenConnect")
-                    + (Vpn.geoLabel !== "" ? ` — ${Vpn.geoIp}, ${Vpn.geoLabel}` : "")
+            text: Vpn.tooltip
         }
     }
     SideButton {

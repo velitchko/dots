@@ -16,7 +16,10 @@ Singleton {
     readonly property bool tailscaleAvailable: _tailscaleAvailable
     readonly property bool tailscaleUp: _tailscaleUp
     readonly property string tailscaleIp: _tailscaleIp
-    readonly property bool exitNodeActive: _exitNodeActive
+    readonly property bool exitNodeSelected: exitNode !== null
+    readonly property bool exitNodeActive: exitNodeSelected && exitNode.Online === true
+    readonly property string exitAddress: (exitNode?.TailscaleIPs?.[0] ?? "").split("/")[0]
+    readonly property bool busy: change.running
     readonly property bool wgAvailable: _wgAvailable
     readonly property string wgInterface: _wgInterface
     readonly property bool openconnectAvailable: _openconnectAvailable
@@ -25,43 +28,77 @@ Singleton {
     readonly property bool fullTunnel: exitNodeActive || wgInterface !== "" || openconnectUp
     readonly property bool anyBackendAvailable: tailscaleAvailable || wgAvailable || openconnectAvailable
 
-    // identifies which backend is driving fullTunnel, so a switch between
-    // backends (without an intervening "down") still re-triggers geolocation
-    readonly property string backendKey: !fullTunnel ? ""
-        : exitNodeActive ? "exit"
-        : wgInterface !== "" ? "wg:" + wgInterface
-        : "oc"
-    onBackendKeyChanged: {
-        if (backendKey === "") { geoIp = ""; geoLabel = ""; geoRetryNeeded = false; return }
-        startGeoLookup()
+    readonly property string tooltip: {
+        const lines = []
+        if (exitNodeSelected) {
+            const label = exitAddress ? " · " + exitAddress : ""
+            const state = exitNodeActive ? "" : exitNode.Online === false ? " offline" : " connecting…"
+            lines.push("Tailscale exit" + state + label)
+        } else if (wgInterface !== "") lines.push(`WireGuard (${wgInterface})`)
+        else if (openconnectUp) lines.push("OpenConnect")
+        else lines.push(tailscaleUp ? "Tailscale mesh · exit off" : "VPN disconnected")
+        if (geoIp) lines.push(geoIp + (geoLabel ? " · " + geoLabel : ""))
+        if (busy) lines.push("Updating exit route…")
+        else if (tailscaleUp) lines.push(exitNodeSelected ? "Click to disable exit routing" : "Click to enable Tailscale exit routing")
+        else if (tailscaleAvailable) lines.push("Connect Tailscale to use an exit node")
+        return lines.join("\n")
     }
+    function toggleExit() {
+        if (busy || !tailscaleUp) return
+        change.command = [Quickshell.env("HOME") + "/.config/hypr/scripts/vpn-exit.sh", exitNodeSelected ? "off" : "on"]
+        change.running = true
+    }
+    Process {
+        id: change
+        onExited: refreshAfterChange.restart()
+    }
+    // Let an in-flight pre-click probe finish before reading the new route.
+    Timer {
+        id: refreshAfterChange
+        interval: 200
+        onTriggered: { if (proc.running) restart(); else root.refresh() }
+    }
+
+    // The automatic exit can change without the tunnel ever going down. Don't
+    // show an old location while the new route settles, even on A → B → A.
+    readonly property string backendKey: exitNodeSelected
+        ? (exitNodeActive ? `exit:${exitNode.ID ?? ""}:${exitAddress}` : "")
+        : wgInterface !== "" ? "wg:" + wgInterface : openconnectUp ? "oc" : ""
     property string geoIp: ""
     property string geoLabel: ""
-    // which backendKey the in-flight (or just-finished) lookup was for, so a
-    // result that arrives after a backend switch is never shown under the
-    // wrong name; geoRetryNeeded covers the switch-during-lookup case, where
-    // the request for the new backend is deferred rather than dropped
-    property string geoFor: ""
-    property bool geoRetryNeeded: false
-    function startGeoLookup() {
-        if (geoProc.running) { geoRetryNeeded = true; return }
-        geoFor = backendKey
-        geoRetryNeeded = false
-        geoProc.running = true
+    property int generation: 0
+    property double lastLookup: 0
+    onBackendKeyChanged: {
+        generation++
+        geoIp = ""
+        geoLabel = ""
+        lookup.stop()
+        if (backendKey) lookup.restart()
+    }
+    Timer {
+        id: lookup
+        interval: 750
+        onTriggered: {
+            if (!root.backendKey) return
+            if (geoProc.running) { restart(); return }
+            geoProc.generation = root.generation
+            root.lastLookup = Date.now()
+            geoProc.running = true
+        }
     }
     Process {
         id: geoProc
-        command: ["curl", "-s", "--max-time", "3", "https://ipinfo.io/json"]
+        property int generation: -1
+        command: ["curl", "-fs", "--max-time", "3", "https://ipinfo.io/json"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (root.geoFor === root.backendKey) {
+                if (geoProc.generation === root.generation && root.backendKey) {
                     try {
                         const j = JSON.parse(text)
                         root.geoIp = j.ip ?? ""
                         root.geoLabel = (j.city && j.country) ? `${j.city}, ${j.country}` : ""
                     } catch (e) { root.geoIp = ""; root.geoLabel = "" }
                 }
-                if (root.geoRetryNeeded && root.backendKey !== "") root.startGeoLookup()
             }
         }
     }
@@ -69,7 +106,7 @@ Singleton {
     property bool _tailscaleAvailable: false
     property bool _tailscaleUp: false
     property string _tailscaleIp: ""
-    property bool _exitNodeActive: false
+    property var exitNode: null
     property bool _wgAvailable: false
     property string _wgInterface: ""
     property bool _openconnectAvailable: false
@@ -79,11 +116,19 @@ Singleton {
         id: proc
         command: ["sh", "-c", `
 if command -v tailscale >/dev/null 2>&1; then
-  echo "TSAVAIL=1"
-  # BackendState, Self and ExitNodeStatus are independent of the peer list.
-  timeout 3 tailscale status --json --peers=false 2>/dev/null
+  # While automatic selection is unresolved, status has no ExitNodeStatus.
+  # Forward only a boolean from prefs, never the full preferences.
+  ts=$(timeout 3 tailscale status --json --peers=false 2>/dev/null)
+  state=available
+  case "$ts" in
+    *'"ExitNodeStatus"'*) ;;
+    *'"Running"'*)
+      timeout 2 tailscale debug prefs 2>/dev/null |
+        jq -e '[.AutoExitNode, .ExitNodeID, .ExitNodeIP] | any(. != null and . != "")' >/dev/null && state=pending ;;
+  esac
+  printf '%s\\n' "$state" "$ts"
 else
-  echo "TSAVAIL=0"
+  echo unavailable
 fi
 echo "==END_TS=="
 if command -v ip >/dev/null 2>&1; then
@@ -108,7 +153,13 @@ fi
 `]
         stdout: StdioCollector { onStreamFinished: root.parse(text) }
     }
-    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!proc.running) proc.running = true }
+    function refresh() { if (!proc.running && !busy) proc.running = true }
+    function hovered() {
+        refresh()
+        // Catch a changed public IP after a reboot too short to see offline.
+        if (backendKey && Date.now() - lastLookup > 60000 && !geoProc.running) lookup.restart()
+    }
+    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 
     function parse(t) {
         const [tsBlock, afterTs] = t.split("==END_TS==\n")
@@ -118,8 +169,8 @@ fi
 
         const tsNl = tsBlock.indexOf("\n")
         const tsFirst = tsNl === -1 ? tsBlock : tsBlock.slice(0, tsNl)
-        root._tailscaleAvailable = tsFirst === "TSAVAIL=1"
-        let tsUp = false, tsIp = "", exitNode = false
+        root._tailscaleAvailable = tsFirst === "available" || tsFirst === "pending"
+        let tsUp = false, tsIp = "", node = null
         if (root._tailscaleAvailable) {
             try {
                 const json = JSON.parse(tsBlock.slice(tsNl + 1))
@@ -128,12 +179,12 @@ fi
                 // tailscale status --json keeps reporting the last-selected
                 // ExitNodeStatus even once Tailscale is fully Stopped, so
                 // this must also require the backend to actually be running.
-                exitNode = tsUp && json.ExitNodeStatus !== undefined && json.ExitNodeStatus !== null
+                if (tsUp) node = json.ExitNodeStatus ?? (tsFirst === "pending" ? {} : null)
             } catch (e) { /* daemon down / bad JSON: keep defaults */ }
         }
         root._tailscaleUp = tsUp
         root._tailscaleIp = tsIp
-        root._exitNodeActive = exitNode
+        root.exitNode = node
 
         const wgLines = wgBlock.split("\n")
         root._wgAvailable = wgLines[0] === "WGAVAIL=1"

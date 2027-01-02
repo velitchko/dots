@@ -82,6 +82,7 @@ systemctl --user restart wireplumber                  # once, so Bluetooth audio
 ```
 
 - **Quick settings** (`SUPER+A`) then shows Wi-Fi, Bluetooth, battery and power modes. Each row says what's missing (e.g. "Service off: …") instead of disappearing.
+- **VPN shield:** click to toggle Tailscale exit routing without disconnecting the mesh. First use selects `auto:any`; turning off a pinned exit remembers its ID for this device. If that node is offline, select another in Tailscale. Polkit may ask for authorization. Amber means changing, pending or offline. Hover for the exit address and public IP/location (ipinfo.io); status refreshes on hover and every five seconds. WireGuard and OpenConnect are indicators only.
 - **Wi-Fi:** click the row to see networks. Open networks connect directly, others ask for a password. Hover a saved network to forget it. "Hidden network, VPN, more…" opens NetworkManager's editor.
 - **Bluetooth:** "Nearby" devices pair with one click, then connect. Pairing runs through `~/.config/hypr/scripts/bt-pair.sh` (BlueZ needs a pairing agent). Devices that need a typed PIN (some keyboards) still need `bluetoothctl`.
 - **Audio:** expand the output / microphone row to switch devices (Bluetooth headsets appear here once connected).
