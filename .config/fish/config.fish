@@ -15,15 +15,17 @@ if status is-interactive
     # Arch ships the three widgets separately from fzf's Shift-Tab completion.
     if test "$TERM" != linux; and not set -q KESSEL_NO_FZF; and command -q fzf; and type -q fzf_key_bindings
         # $dir is resolved by the widget from the current token, not at startup.
-        if command -q rg; and not set -q FZF_CTRL_T_COMMAND; and not set -q FZF_CTRL_T_OPTS
-            set -g FZF_CTRL_T_COMMAND 'rg --files --null -- "$dir"'
+        set -l dirs 'fd --hidden --no-require-git --exclude .git --exclude .gitignore --type d --print0 . -- "$dir"'
+        if command -q rg; and command -q fd; and not set -q FZF_CTRL_T_COMMAND; and not set -q FZF_CTRL_T_OPTS
+            set -l files 'rg --files --hidden --no-require-git --glob "!.git" --glob "!.gitignore" --null -- "$dir"'
+            set -g FZF_CTRL_T_COMMAND "begin; $files; $dirs; end"
             set -g FZF_CTRL_T_OPTS --read0
-            if command -q bat
-                set -g FZF_CTRL_T_OPTS "$FZF_CTRL_T_OPTS --preview='bat --color=always --paging=never --line-range=:200 -- {}'"
+            if command -q bat; and command -q eza
+                set -g FZF_CTRL_T_OPTS "$FZF_CTRL_T_OPTS --preview='test -d {} && eza -a --git-ignore --color=always --ignore-glob=\".git|.gitignore\" -- {} || bat --color=always --paging=never --line-range=:200 -- {}'"
             end
         end
         if command -q fd; and not set -q FZF_ALT_C_COMMAND; and not set -q FZF_ALT_C_OPTS
-            set -g FZF_ALT_C_COMMAND 'fd --type d --print0 . -- "$dir"'
+            set -g FZF_ALT_C_COMMAND $dirs
             set -g FZF_ALT_C_OPTS --read0
         end
         # Keep explicit bindings in both emacs and vi insert mode.
@@ -42,7 +44,7 @@ if status is-interactive
     if not set -q KESSEL_NO_ZOXIDE; and command -q zoxide; and not type -q z; and not type -q zi
         zoxide init fish | source
     end
-    if set -q KESSEL_LZD; and command -q lazydocker; and not type -q lzd
+    if not set -q KESSEL_NO_LZD; and command -q lazydocker; and not type -q lzd
         alias lzd lazydocker
     end
 

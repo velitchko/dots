@@ -212,19 +212,22 @@ Full list: [`docs/SHORTCUTS.md`](docs/SHORTCUTS.md) (generated from `.config/hyp
 
 ### Interactive Fish
 
-In a new Kitty shell, use **Ctrl+R** for history, **Ctrl+T** to insert files
-(Tab for multiple, `rg` respects ignore files, `bat` previews the first 200 lines),
-and **Alt+C** to change directories (`fd`). Esc cancels. These replace Fish's
+In a new Kitty shell, use **Ctrl+R** for history, **Ctrl+T** to insert file or
+directory paths (Tab for multiple, `bat` previews 200 lines, `eza` lists folders),
+and **Alt+C** to change directories. Both pickers include hidden paths but skip
+`.git`, `.gitignore` and ignored entries, even outside repos (`rg` + `fd`).
+Esc cancels. These replace Fish's
 preset history search, transpose and capitalize actions, not custom bindings.
 The Linux console keeps Fish defaults. Set `set -U KESSEL_NO_FZF 1` to opt out.
 Existing `FZF_CTRL_T_*` or `FZF_ALT_C_*` command/options take precedence.
 
 `z` jumps to frequently visited directories and `zi` picks interactively;
 `cd` and the `eza` listings stay unchanged. Disable with `set -U KESSEL_NO_ZOXIDE 1`.
-With `--with-dev`, opt into `lzd` for Lazydocker via `set -U KESSEL_LZD 1`;
-Docker access is a separate prerequisite. Undo any flag with `set -eU NAME`
-and start a new shell. Existing installs use the same linked `config.fish`;
-rerun the package install for missing tools.
+The optional `--with-dev` toolchain includes Lazydocker. If installed, `lzd`
+is available automatically (`set -U KESSEL_NO_LZD 1` disables it); Docker access
+is a separate prerequisite. Undo any flag with `set -eU NAME` and start a new shell.
+For existing linked setups, `./install.sh` installs missing base tools; open a
+new terminal afterwards. No manual Fish configuration is required.
 
 **Super+Shift+B** opens btop. Other tools use native commands only: `vd`
 (tables), `lnav` (logs), `doggo` (DNS), `dust` (disk use), `watchexec` (watch files).
