@@ -165,7 +165,7 @@ Enter copies the result. More languages: `translate.sh available`, then e.g. `tr
 | `SUPER + M` / `SUPER + SHIFT + V` | Media player / volume mixer |
 | `SUPER + ALT + T` | Timer + stopwatch (a pill shows the countdown beside the island) |
 | `CTRL + SUPER + T` / `CTRL + SUPER + SHIFT + D` | Wallpaper picker / toggle light-dark |
-| `SUPER + SHIFT + S` · `Print` | Screenshot region · screen (→ `~/Pictures/Screenshots` + clipboard) |
+| `SUPER + SHIFT + S` · `Print` | Frozen picker (arrows + Enter or click a window, drag a region, Esc to cancel) · full screen (→ `~/Pictures/Screenshots` + clipboard) |
 | `SUPER + SHIFT + R` · `CTRL + ALT + R` | Record region · screen; same keys stop (→ `~/Videos/Recordings`) |
 | `SUPER + SHIFT + C` | Color picker |
 | `SUPER + E` · `SUPER + C` · `SUPER + W` · `SUPER + O` | Files · Neovim · browser · Obsidian |

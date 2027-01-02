@@ -27,6 +27,10 @@ wl-clipboard
 cliphist
 grim
 slurp
+# Frozen screenshot picker (GTK 3 Wayland overlay)
+gtk-layer-shell
+python-gobject
+python-cairo
 # Audio + media
 pipewire
 pipewire-pulse

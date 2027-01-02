@@ -90,9 +90,9 @@ add { group = "Island", keys = "CTRL + SUPER + R",  exec = "hyprctl reload; " ..
 add { group = "Island", keys = "SUPER + slash",     exec = island("open shortcuts", S .. "shortcuts.sh"), desc = "Shortcuts (this list; fallback: fuzzel)" }
 
 -- Utilities --------------------------------------------------------------------
-add { group = "Utilities", keys = "SUPER + SHIFT + S", exec = S .. "screenshot.sh region", desc = "Screenshot region → clipboard + file" }
+add { group = "Utilities", keys = "SUPER + SHIFT + S", exec = S .. "screenshot.sh region", desc = "Screenshot window or region → clipboard + file" }
 add { group = "Utilities", keys = "Print",             exec = S .. "screenshot.sh full",   desc = "Screenshot screen → clipboard + file", opts = { locked = true } }
-add { group = "Utilities", keys = "SHIFT + Print",     exec = S .. "screenshot.sh region", desc = "Screenshot region", hidden = true }
+add { group = "Utilities", keys = "SHIFT + Print",     exec = S .. "screenshot.sh region", desc = "Screenshot window or region", hidden = true }
 add { group = "Utilities", keys = "SUPER + SHIFT + C", exec = S .. "colorpicker.sh",       desc = "Color picker → clipboard" }
 add { group = "Utilities", keys = "SUPER + SHIFT + R", exec = island("recordRegion"),       desc = "Record region (again to stop)" }
 add { group = "Utilities", keys = "SUPER + ALT + R",   exec = island("recordRegion"),       desc = "Record region", hidden = true }
