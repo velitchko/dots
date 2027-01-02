@@ -66,6 +66,7 @@
 | `SUPER + D` | Detach window: float ↔ tile (again to re-tile) |
 | `SUPER + ALT + D` | Maximize (again to restore) |
 | `SUPER + SHIFT + F` | Layout mode: all windows tiling ↔ floating |
+| `SUPER + SHIFT + T` | Tiled windows: dwindle ↔ scrolling |
 | `SUPER + ALT + P` | Pin (show on all workspaces) |
 | `SUPER + semicolon` | Narrower (split ratio −) |
 | `SUPER + apostrophe` | Wider (split ratio +) |

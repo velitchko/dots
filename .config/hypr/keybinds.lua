@@ -114,6 +114,11 @@ add { group = "Windows", keys = "SUPER + D",         dsp = function() return det
 add { group = "Windows", keys = "SUPER + ALT + Space", dsp = function() return detach end, desc = "Detach window", hidden = true }
 add { group = "Windows", keys = "SUPER + ALT + D",   dsp = function() return hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }) end, desc = "Maximize (again to restore)" }
 add { group = "Windows", keys = "SUPER + SHIFT + F", dsp = function() return require("lib.floatmode").toggle end, desc = "Layout mode: all windows tiling ↔ floating" }
+local function toggleTilingLayout()
+    local scrolling = hl.get_config("general:layout") == "scrolling"
+    hl.config({ general = { layout = scrolling and "dwindle" or "scrolling" } })
+end
+add { group = "Windows", keys = "SUPER + SHIFT + T", dsp = function() return toggleTilingLayout end, desc = "Tiled windows: dwindle ↔ scrolling" }
 add { group = "Windows", keys = "SUPER + ALT + P",   dsp = function() return hl.dsp.window.pin() end, desc = "Pin (show on all workspaces)" }
 add { group = "Windows", keys = "SUPER + semicolon", dsp = function() return hl.dsp.layout("splitratio -0.1") end, opts = { repeating = true }, desc = "Narrower (split ratio −)" }
 add { group = "Windows", keys = "SUPER + apostrophe", dsp = function() return hl.dsp.layout("splitratio +0.1") end, opts = { repeating = true }, desc = "Wider (split ratio +)" }
