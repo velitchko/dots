@@ -4,3 +4,15 @@
 --
 -- Example:
 --   hl.config({ decoration = { rounding = 14 } })
+
+-- Float Thunderbird calendar reminders without changing the mail window.
+hl.window_rule({
+    name = "thunderbird-reminders",
+    match = {
+        class = "^org[.]mozilla[.]Thunderbird$",
+        title = "(?i).*reminder.*",
+    },
+    float = true,
+    center = true,
+    size = "600 400",
+})
