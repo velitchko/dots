@@ -12,7 +12,6 @@ fluffychat
 projecteur
 stremio
 witr
-wiki-tui
 # Image viewer: gwenview's browse-mode toolbar stays light regardless of
 # theme or Qt style (a gwenview-specific limitation outside full Plasma).
 # theme.sh selects nomacs' System theme to follow the Qt desktop palette.
