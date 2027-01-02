@@ -47,6 +47,8 @@
 
 | Keys | Action |
 | --- | --- |
+| `ALT + Space` | Toggle local dictation (--with-dictation) |
+| `ALT + Escape` | Cancel dictation (--with-dictation) |
 | `SUPER + ALT + K` | Next keyboard layout (also ALT+SHIFT) |
 | `SUPER + SHIFT + S` | Screenshot window or region → clipboard + file |
 | `Print` | Screenshot screen → clipboard + file |

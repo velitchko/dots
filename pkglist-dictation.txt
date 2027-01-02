@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wayland text injection without access to /dev/input or /dev/uinput.
+wtype

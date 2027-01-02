@@ -12,6 +12,7 @@
 #   ./install.sh --with-translate                                        # + offline translation (downloads models)
 #   ./install.sh --with-dev                                              # + dev toolchain (docker, nvm, tsc, postgres, adb…)
 #   ./install.sh --with-pi                                               # + pi coding agent, extensions + skills
+#   ./install.sh --with-dictation                                        # + Voxtype (AUR), wtype and local Whisper base
 #   ./install.sh --check                                                 # read-only verification
 #   ./install.sh --rollback [timestamp]                                  # undo a config deployment
 #
@@ -27,9 +28,9 @@ source "$REPO/installer/config.sh"
 source "$REPO/installer/checks.sh"
 
 PROFILE=minimal
-WITH_AUR=0 WITH_TEX=0 WITH_DESKTOP=0 WITH_LAPTOP=0 WITH_TRANSLATE=0 WITH_DEV=0 WITH_PI=0 APPLY_CONFIG=0 SET_SHELL=0 CHECK_ONLY=0 ROLLBACK=0 ROLLBACK_TS="" SKIP_PACKAGES=0
+WITH_DICTATION=0 WITH_AUR=0 WITH_TEX=0 WITH_DESKTOP=0 WITH_LAPTOP=0 WITH_TRANSLATE=0 WITH_DEV=0 WITH_PI=0 APPLY_CONFIG=0 SET_SHELL=0 CHECK_ONLY=0 ROLLBACK=0 ROLLBACK_TS="" SKIP_PACKAGES=0
 
-usage() { sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while (( $# )); do
     case $1 in
@@ -43,6 +44,7 @@ while (( $# )); do
         --with-translate) WITH_TRANSLATE=1 ;;
         --with-dev)      WITH_DEV=1 ;;
         --with-pi)       WITH_PI=1 ;;
+        --with-dictation) WITH_DICTATION=1 ;;
         --apply-config)  APPLY_CONFIG=1 ;;
         --skip-packages) SKIP_PACKAGES=1 ;;
         --set-shell)     SET_SHELL=1 ;;
@@ -69,6 +71,7 @@ if (( CHECK_ONLY )); then step_check; exit $?; fi
 (( WITH_LAPTOP )) && step_laptop
 (( WITH_TEX )) && step_tex
 (( WITH_DEV )) && { step_dev || warn "dev step incomplete"; }
+if (( WITH_DICTATION )); then step_dictation; fi
 if (( APPLY_CONFIG )); then
     step_config
 else

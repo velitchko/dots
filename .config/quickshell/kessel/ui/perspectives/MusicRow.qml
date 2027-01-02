@@ -119,28 +119,11 @@ Item {
             }
         }
 
-        // visualizer
-        Row {
-            id: viz
-            spacing: 2
-            height: 22
+        SignalBars {
             anchors.verticalCenter: parent.verticalCenter
-            Repeater {
-                model: Cava.bars
-                Rectangle {
-                    required property int index
-                    readonly property real v: Media.playing ? (Cava.values[index] ?? 0) : 0
-                    width: 3
-                    height: Math.max(3, v * viz.height)
-                    radius: 1.5
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Qt.rgba(Theme.accent.r + (Theme.accent3.r - Theme.accent.r) * index / Cava.bars,
-                                   Theme.accent.g + (Theme.accent3.g - Theme.accent.g) * index / Cava.bars,
-                                   Theme.accent.b + (Theme.accent3.b - Theme.accent.b) * index / Cava.bars, 1)
-                    opacity: Media.playing ? 0.55 + 0.45 * v : 0.35
-                    Behavior on height { NumberAnimation { duration: 60 } }
-                }
-            }
+            bars: Cava.bars
+            values: Cava.values
+            active: Media.playing
         }
 
         Label {

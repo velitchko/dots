@@ -64,6 +64,7 @@ Log out and back in once. Then see **Laptop** and **Translation** below if you w
 | `--with-tex` | Full TeX Live for LaTeX in Neovim (~2.8 GB) |
 | `--with-dev` | Developer toolchain: Docker, nvm (+ fish wrapper), pnpm, tsc, pip, yq, httpie, gh, PostgreSQL, adb; netlify CLI (npm, into `~/.local`); Supabase CLI with `--with-aur` too. Services stay off: see the header of `pkglist-dev.txt` |
 | `--with-pi` | The [pi](https://pi.dev) coding agent set up close to Claude Code / Codex (see [`docs/PI.md`](docs/PI.md)) |
+| `--with-dictation` | [Local dictation](docs/DICTATION.md): Voxtype (AUR via yay), multilingual Whisper base (~142 MiB), wtype and a bottom-center mic pill. `Alt+Space` toggles; `Alt+Esc` cancels. |
 | `--set-shell` | Make fish the login shell |
 | `--skip-packages` | Only config / extras, no package install |
 | `--rollback [ts]` | Undo a config deployment |

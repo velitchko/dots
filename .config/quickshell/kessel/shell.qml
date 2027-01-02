@@ -21,6 +21,8 @@ ShellRoot {
         }
     }
 
+    DictationPill {}
+
     // Whole-screen crossfade while the theme switches (see ui/ThemeFade.qml).
     Variants {
         model: IslandState.frozen ? Quickshell.screens : []

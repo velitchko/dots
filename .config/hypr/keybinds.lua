@@ -63,6 +63,17 @@ add { group = "Apps", keys = "SUPER + SHIFT + B",     exec = apps.monitor,  desc
 add { group = "Apps", keys = "CTRL + SHIFT + Escape",  exec = apps.taskmgr,  desc = "Task manager (htop)" }
 add { group = "Apps", keys = "SUPER + SHIFT + Space",  exec = apps.launcher, desc = "App launcher: fuzzel (always available)" }
 
+-- Don't reserve either shortcut until the user opts in. Always document them.
+local marker = io.open((os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/voxtype/kessel.enabled", "r")
+if marker then marker:close() end
+if marker or os.getenv("KESSEL_SHORTCUTS_MD") then
+    local function dictation(action)
+        return "qs -c kessel ipc call dictation " .. action .. " || notify-send 'Dictation' 'Restart the Kessel island'"
+    end
+    add { group = "Utilities", keys = "ALT + Space", exec = dictation("toggle"), desc = "Toggle local dictation (--with-dictation)", doc = not marker }
+    add { group = "Utilities", keys = "ALT + Escape", exec = dictation("cancel"), desc = "Cancel dictation (--with-dictation)", doc = not marker }
+end
+
 -- Keyboard layout (us · bg phonetic · de, see input.lua). ALT+SHIFT does the same in xkb.
 add { group = "Utilities", keys = "SUPER + ALT + K", exec = "hyprctl switchxkblayout all next", desc = "Next keyboard layout (also ALT+SHIFT)" }
 

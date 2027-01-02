@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Only with --with-dictation, never with --with-aur alone.
+voxtype-bin

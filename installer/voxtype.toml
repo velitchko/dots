@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Kessel Voxtype starter. Your installed copy and learned terms stay private.
+engine = "whisper"
+state_file = "auto"
+
+[hotkey]
+enabled = false
+
+[whisper]
+mode = "local"
+gpu_wait_secs = 0
+model = "base"
+language = "auto"
+streaming = false
+
+[audio]
+device = "default"
+keep_failed_recordings = false
+
+[output]
+mode = "type"
+driver_order = ["wtype"]
+fallback_to_clipboard = false
+keep_undelivered_text = false
+wait_for_modifier_release = false
+pre_type_delay_ms = 180
+streaming_commit = "on_stop"
+auto_submit = false
+
+[output.notification]
+on_transcription = false
+show_edits = false
+
+[osd]
+enabled = false
+
+[tray]
+enabled = false
+
+[history]
+enabled = false
+
+[vocabulary]
+terms = ["Voxtype", "Quickshell", "Hyprland"]
+
+[text]
+spoken_punctuation = true
+smart_auto_submit = false
+
+[text.replacements]
+"vox type" = "Voxtype"
+"quick shell" = "Quickshell"

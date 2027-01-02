@@ -41,8 +41,8 @@ bootstrap_yay() {
 }
 
 step_aur() {
-    local manifest="$REPO/pkglist-aur.txt"
-    step "Optional AUR packages (--with-aur)"
+    local manifest="$REPO/${1:-pkglist-aur.txt}"
+    step "${2:-Optional AUR packages (--with-aur)}"
     local missing
     mapfile -t missing < <(missing_pkgs "$manifest")
     if (( ${#missing[@]} == 0 )); then
@@ -54,6 +54,28 @@ step_aur() {
         bootstrap_yay || return 1
     fi
     run yay -S --needed "${missing[@]}"
+}
+
+step_dictation() {
+    local dir="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype"
+    local config="$dir/config.toml" marker="$dir/kessel.enabled"
+    # Never adopt an unrelated config: it could select remote transcription.
+    if [[ -L $config || ( -e $config && ! -f $marker ) ]]; then
+        die "Existing $config left untouched. See docs/DICTATION.md before opting in."
+    fi
+    step_packages pkglist-dictation.txt 'Dictation: Wayland output'
+    step_aur pkglist-dictation-aur.txt 'Dictation: Voxtype (AUR)'
+    step 'Dictation: download local Whisper base (~142 MiB)'
+    run voxtype setup --download --model base --no-post-install
+    # Seed once, not a dotfile link: voxtype learn edits this private copy.
+    if [[ ! -e $config ]]; then
+        run mkdir -p "$dir"
+        run install -m 600 "$REPO/installer/voxtype.toml" "$config"
+    fi
+    run voxtype config validate-selection
+    run touch "$marker"
+    info 'Log in again or run: hyprctl reload && ~/Scripts/desktop/island.sh restart'
+    info 'Alt+Space toggles dictation; Alt+Escape cancels. See docs/DICTATION.md.'
 }
 
 step_translate() {
