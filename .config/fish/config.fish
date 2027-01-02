@@ -12,6 +12,40 @@ if status is-interactive
         fastfetch --config "$config_dir/fastfetch.jsonc" --file-raw "$config_dir/refhub.txt"
     end
 
+    # Arch ships the three widgets separately from fzf's Shift-Tab completion.
+    if test "$TERM" != linux; and not set -q KESSEL_NO_FZF; and command -q fzf; and type -q fzf_key_bindings
+        # $dir is resolved by the widget from the current token, not at startup.
+        if command -q rg; and not set -q FZF_CTRL_T_COMMAND; and not set -q FZF_CTRL_T_OPTS
+            set -g FZF_CTRL_T_COMMAND 'rg --files --null -- "$dir"'
+            set -g FZF_CTRL_T_OPTS --read0
+            if command -q bat
+                set -g FZF_CTRL_T_OPTS "$FZF_CTRL_T_OPTS --preview='bat --color=always --paging=never --line-range=:200 -- {}'"
+            end
+        end
+        if command -q fd; and not set -q FZF_ALT_C_COMMAND; and not set -q FZF_ALT_C_OPTS
+            set -g FZF_ALT_C_COMMAND 'fd --type d --print0 . -- "$dir"'
+            set -g FZF_ALT_C_OPTS --read0
+        end
+        # Keep explicit bindings in both emacs and vi insert mode.
+        set -l saved
+        for mode in default insert
+            for key in ctrl-r ctrl-t alt-c
+                set -a saved (bind --user -M $mode $key 2>/dev/null)
+            end
+        end
+        fzf_key_bindings
+        for binding in $saved
+            eval $binding
+        end
+    end
+
+    if not set -q KESSEL_NO_ZOXIDE; and command -q zoxide; and not type -q z; and not type -q zi
+        zoxide init fish | source
+    end
+    if set -q KESSEL_LZD; and command -q lazydocker; and not type -q lzd
+        alias lzd lazydocker
+    end
+
     # Starship with a transient prompt (old prompts collapse to the glyph).
     # The plain Linux console can't draw the Nerd Font pills, so skip it there.
     if test "$TERM" != linux; and command -q starship

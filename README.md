@@ -210,6 +210,25 @@ Full list: [`docs/SHORTCUTS.md`](docs/SHORTCUTS.md) (generated from `.config/hyp
 
 `~/Scripts/photogimp-setup.sh` applies the vendored [PhotoGIMP](https://github.com/Diolinux/PhotoGIMP) preset (GPL-3.0) to GIMP 3: Photoshop shortcuts, tool options, theme and splash. It backs up your GIMP config first; `status` shows whether it's applied. Open and close GIMP once before running it, and keep GIMP closed while it runs.
 
+### Interactive Fish
+
+In a new Kitty shell, use **Ctrl+R** for history, **Ctrl+T** to insert files
+(Tab for multiple, `rg` respects ignore files, `bat` previews the first 200 lines),
+and **Alt+C** to change directories (`fd`). Esc cancels. These replace Fish's
+preset history search, transpose and capitalize actions, not custom bindings.
+The Linux console keeps Fish defaults. Set `set -U KESSEL_NO_FZF 1` to opt out.
+Existing `FZF_CTRL_T_*` or `FZF_ALT_C_*` command/options take precedence.
+
+`z` jumps to frequently visited directories and `zi` picks interactively;
+`cd` and the `eza` listings stay unchanged. Disable with `set -U KESSEL_NO_ZOXIDE 1`.
+With `--with-dev`, opt into `lzd` for Lazydocker via `set -U KESSEL_LZD 1`;
+Docker access is a separate prerequisite. Undo any flag with `set -eU NAME`
+and start a new shell. Existing installs use the same linked `config.fish`;
+rerun the package install for missing tools.
+
+**Super+Shift+B** opens btop. Other tools use native commands only: `vd`
+(tables), `lnav` (logs), `doggo` (DNS), `dust` (disk use), `watchexec` (watch files).
+
 ## Update
 
 ```sh

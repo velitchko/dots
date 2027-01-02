@@ -34,6 +34,7 @@ local apps = {
     pi       = "kitty -e fish -lc 'exec pi'",
     mixer    = "pavucontrol",
     taskmgr  = "kitty --class htop -e htop",
+    monitor  = "kitty -e btop",
     files    = "dolphin",
     obsidian = S .. "obsidian.sh",
     lock     = S .. "lock.sh",
@@ -58,6 +59,7 @@ add { group = "Apps", keys = "SUPER + SHIFT + P",     exec = apps.pi,       desc
 add { group = "Apps", keys = "SUPER + W",              exec = apps.browser,  desc = "Web browser" }
 add { group = "Apps", keys = "SUPER + E",              exec = apps.files,    desc = "File manager (Dolphin)" }
 add { group = "Apps", keys = "SUPER + O",              exec = apps.obsidian, desc = "Obsidian (notes)" }
+add { group = "Apps", keys = "SUPER + SHIFT + B",     exec = apps.monitor,  desc = "System monitor (btop)" }
 add { group = "Apps", keys = "CTRL + SHIFT + Escape",  exec = apps.taskmgr,  desc = "Task manager (htop)" }
 add { group = "Apps", keys = "SUPER + SHIFT + Space",  exec = apps.launcher, desc = "App launcher: fuzzel (always available)" }
 

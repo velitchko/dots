@@ -14,6 +14,7 @@
 | `SUPER + W` | Web browser |
 | `SUPER + E` | File manager (Dolphin) |
 | `SUPER + O` | Obsidian (notes) |
+| `SUPER + SHIFT + B` | System monitor (btop) |
 | `CTRL + SHIFT + Escape` | Task manager (htop) |
 | `SUPER + SHIFT + Space` | App launcher: fuzzel (always available) |
 

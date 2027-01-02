@@ -142,6 +142,13 @@ man-pages
 # General CLI tools
 fastfetch
 bat
+ripgrep
+zoxide
+visidata
+lnav
+doggo
+dust
+watchexec
 duf
 just
 tldr

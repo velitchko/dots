@@ -10,6 +10,7 @@
 docker
 docker-buildx
 docker-compose
+lazydocker
 # Node versions per project (nvm use). Bash-only upstream; fish gets a wrapper
 # in .config/fish/functions/nvm.fish
 nvm
