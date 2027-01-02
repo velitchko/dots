@@ -161,6 +161,7 @@ Singleton {
         function show(): string { root.shown = true; root.returnToFocusModeOnClose = false; return "ok" }
         function hide(): string { root.shown = false; root.closePanel(); return "ok" }
         function dnd(): string { Notifs.dnd = !Notifs.dnd; return Notifs.dnd ? "dnd on" : "dnd off" }
+        function screenshotTaken(): string { Privacy.screenshotTaken(); return "ok" }
         function record(): string { Recorder.toggle(false); return "ok" }
         function recordRegion(): string { Recorder.toggle(true); return "ok" }
         // scripts/desktop/record-pick.sh calls back with slurp's result; see Recorder.qml.

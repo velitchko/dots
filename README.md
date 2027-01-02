@@ -186,7 +186,7 @@ Enter copies the result. More languages: `translate.sh available`, then e.g. `tr
 | --- | --- | --- |
 | Countdown (left of ⚙) | time left of a running countdown; a pause icon while paused | opens the timer |
 | Keyboard layout (left of ⚙ / the countdown) | `US` · `BG` (phonetic) · `DE`, only with more than one layout | next layout (also `ALT+SHIFT`, `SUPER+ALT+K`) |
-| Privacy (red, right of 🔔) | mic, camera or screen in use; hover for which apps | **mic:** mute / unmute (grey crossed-out mic while muted; a red halo pulses while you talk). **camera:** jumps to the app using it (a webcam can't be muted, turn it off there) |
+| Privacy (red, right of 🔔) | mic (including dictation), camera, screen sharing or recording; successful screenshots pulse for 2 seconds after capture | **mic:** mute / unmute (grey crossed-out mic while muted; a red halo pulses while you talk). **camera:** jumps to the app using it (a webcam can't be muted, turn it off there) |
 | Updates | number of pending package updates | runs the update in a terminal |
 
 Full list: [`docs/SHORTCUTS.md`](docs/SHORTCUTS.md) (generated from `.config/hypr/keybinds.lua`, the single source of truth).

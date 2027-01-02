@@ -26,8 +26,15 @@ Singleton {
         id: daemon
         command: ["voxtype", "--engine", "whisper", "--whisper-mode", "local", "--no-hotkey",
                   "--no-wait-for-modifier-release", "--no-auto-submit", "--no-smart-auto-submit", "daemon"]
-        onExited: root.phase = "stopped"
+        // During a Quickshell reload the outgoing daemon can still own the
+        // lock. Retry once after shutdown, not in a persistent restart loop.
+        property bool retried: false
+        onExited: {
+            root.phase = "stopped"
+            if (!retried) { retried = true; retry.restart() }
+        }
     }
+    Timer { id: retry; interval: 1500; onTriggered: daemon.running = true }
     Process {
         id: watcher
         running: daemon.running

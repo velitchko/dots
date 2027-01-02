@@ -363,7 +363,7 @@ PanelWindow {
             visible: privHover.hovered && text !== ""
             text: [Privacy.mic ? (Audio.micMuted ? "Microphone muted (" + Privacy.micApps + "): click to unmute" : "Microphone: " + Privacy.micApps + ": click to mute") : "",
                    Privacy.camera ? "Camera in use: click to go to the app" : "",
-                   Privacy.screen ? "Screen is being shared" : ""].filter(s => s).join("\n")
+                   Recorder.recording ? "Screen is being recorded" : Privacy.sharing ? "Screen is being shared" : Privacy.screen ? "Screenshot taken" : ""].filter(s => s).join("\n")
         }
     }
 

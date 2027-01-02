@@ -9,12 +9,21 @@ import Quickshell.Services.Pipewire
 
 Singleton {
     id: root
-    readonly property bool mic: Audio.recorders.length > 0
-    readonly property string micApps: Audio.recorders.map(n => Audio.appName(n)).join(", ")
+    // Voxtype can capture via ALSA without appearing as a PipeWire app.
+    readonly property bool mic: Dictation.recording || Audio.recorders.length > 0
+    readonly property string micApps: {
+        const apps = Audio.recorders.map(n => Audio.appName(n))
+        if (Dictation.recording && !apps.some(name => /voxtype/i.test(name))) apps.push("Voxtype")
+        return apps.join(", ")
+    }
     property bool v4l2Open: false
     readonly property bool camera: Audio.cameras.length > 0 || v4l2Open
     property int screencasts: 0
-    readonly property bool screen: screencasts > 0
+    readonly property bool sharing: screencasts > 0 || Recorder.recording
+    readonly property bool screen: sharing || screenshotPulse.running
+    // Single-frame captures can finish before the island paints even once.
+    function screenshotTaken() { screenshotPulse.restart() }
+    Timer { id: screenshotPulse; interval: 2000 }
     readonly property bool any: mic || camera || screen
 
     // Cameras opened directly (not via PipeWire): our processes holding /dev/video*.

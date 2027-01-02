@@ -19,6 +19,8 @@ case "$mode" in
     full)   grim "$file" ;;
     *)      echo "usage: $0 region|full" >&2; exit 2 ;;
 esac
+# Pulse only after capture, never in the saved image or on picker cancellation.
+qs -c kessel ipc call island screenshotTaken >/dev/null 2>&1 || true
 wl-copy --type image/png < "$file"
 # image-path (not -i, which only sets the small app_icon and Quickshell's
 # iconPath() expects a theme name, not a raw path) is what the island's
