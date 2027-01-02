@@ -5,6 +5,7 @@
 # moved to ~/.local/state/dot-files/backups/<timestamp>/ first.
 .config/hypr                 .config/hypr
 .config/kitty/kitty.conf     .config/kitty/kitty.conf
+.config/tmux/tmux.conf       .config/tmux/tmux.conf
 .config/fuzzel/fuzzel.ini    .config/fuzzel/fuzzel.ini
 .config/dunst/dunstrc        .config/dunst/dunstrc
 .config/fish/config.fish     .config/fish/config.fish

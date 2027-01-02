@@ -26,8 +26,9 @@ lists sessions on the **remote** machine; `tmux ls` locally does not.
 
 ## First practice run, no server needed
 
-`./install.sh` includes tmux on Arch. It does not start it automatically.
-Open a new Kitty window and try:
+Run `./install.sh --apply-config` from the dots checkout to install tmux on
+Arch, link `~/.config/tmux/tmux.conf` and generate the Kessel palette. This
+doesn't start tmux automatically. Open a new Kitty window and try:
 
 1. `tmux new -As practice` — create or attach to a local session.
 2. Run `top`. Press **Ctrl+B**, release both keys, then press **D** (lowercase).
@@ -39,6 +40,24 @@ Open a new Kitty window and try:
 The same keys work remotely. After Ctrl+B: `c` creates a window, `n`/`p`
 switch windows, `%` splits left/right, `"` splits top/bottom, arrows change
 panes, `[` enters scrollback (`q` leaves it), and `?` shows help.
+
+## Kessel inside tmux
+
+The bottom row shows the session, windows and clock. The clock changes to
+`Ctrl+B` while a prefix is pending and `COPY` in copy mode. The primary,
+directory and Git colors come from the same palette as Starship. New panes
+start Fish where available, without another Fastfetch banner. Mouse tracking
+is off so Kitty keeps native selection; use Ctrl+B then `[` for tmux history.
+If you already had a local tmux server, run `tmux source-file ~/.config/tmux/tmux.conf`
+once. Existing panes keep their running shells.
+
+**Remote sessions use the remote host's tmux configuration.** Kitty supplies
+the font, but the SSH helper never overwrites a server's tmux or shell files.
+On another machine with the dots, run its normal install there. For a standalone
+setup on a recent tmux, the repo's `.config/tmux/tmux.conf` also works by itself
+with fallback colors. To match a particular wallpaper without running the theme
+pipeline remotely, load a copy of the generated `~/.local/state/kessel/theme/tmux.conf`
+**after** the base config. That copy is a snapshot, not a live sync.
 
 ## What gets wrapped
 

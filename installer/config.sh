@@ -74,10 +74,10 @@ step_config() {
 # afterwards theme.sh owns them). They live in ~/.local/state, not ~/.config.
 step_theme() {
     local state="${XDG_STATE_HOME:-$HOME/.local/state}/kessel/theme"
-    if [[ -s $state/kitty.conf && -s $state/colors.json ]]; then
+    if [[ -s $state/kitty.conf && -s $state/colors.json && -s $state/tmux.conf ]]; then
         ok "theme files present ($(jq -r '.mode + " · accent " + .accent' "$state/colors.json" 2>/dev/null))"
     else
-        info "generate initial theme (dark, pitch black) in $state"
+        info "generate missing theme files from saved state in $state"
         run "$REPO/.config/hypr/scripts/theme.sh" apply
     fi
 }

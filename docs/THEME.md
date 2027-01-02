@@ -28,6 +28,7 @@ A wallpaper switch starts the new picture's grow-in transition at once, works ou
 | Hyprland borders | `…/theme/hyprland.lua` | `hyprctl reload` |
 | kitty (16 colors) → fish, Starship, fzf, bat (`ansi`) | `…/theme/kitty.conf` (included by `kitty.conf`) | live (`kitten @ set-colors` over a private socket in `$XDG_RUNTIME_DIR`) |
 | Starship pills | `…/theme/starship.toml` (palette `kessel`; fish sets `STARSHIP_CONFIG`) | next prompt |
+| tmux session, current window, clock, borders and selection | `…/theme/tmux.conf` (included by `~/.config/tmux/tmux.conf`) | live on the local default Kessel server; other sockets on next start |
 | fish syntax | universal `fish_color_*` variables | live |
 | fuzzel | `…/theme/fuzzel.ini` (included) | next launch |
 | Qt apps (Dolphin…) | `~/.config/qt6ct/colors/Kessel.conf` + qt6ct keys | next launch |

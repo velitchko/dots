@@ -236,6 +236,11 @@ new terminal afterwards. No manual Fish configuration is required.
 
 ### SSH and tmux
 
+`tmux new -As work` opens a local Fish session with Starship and a matching
+one-line Kessel bar. Ctrl+B then `d` detaches; repeat the command to return.
+The local theme follows wallpaper and mode changes. Remote tmux uses its own
+host's configuration.
+
 In Kitty, `ssh -p 2222 user@machine` uses remote tmux when available and tries
 reattachment after recognized network drops. `ssht --session work -p 2222 user@machine`
 uses a name you can reopen from another window. `kitten ssh` skips tmux;

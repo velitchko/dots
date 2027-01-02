@@ -6,7 +6,8 @@
 
 if status is-interactive
     set -g fish_greeting
-    if command -q fastfetch
+    # Keep narrow splits clear: the outer Kitty shell already showed the banner.
+    if not set -q TMUX; and command -q fastfetch
         # Follow the config symlink to the bundled ANSI logo.
         set -l config_dir (path dirname (path resolve (status filename)))
         fastfetch --config "$config_dir/fastfetch.jsonc" --file-raw "$config_dir/refhub.txt"
