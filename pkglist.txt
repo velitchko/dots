@@ -140,6 +140,8 @@ curl
 man-db
 man-pages
 # General CLI tools
+openssh
+tmux                    # local practice / sessions; SSH recovery needs tmux on the remote too
 fastfetch
 bat
 ripgrep

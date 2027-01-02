@@ -19,9 +19,23 @@ else
     alias la 'ls -lAh --color=auto'
 end
 
-# kitty's ssh kitten copies terminfo to the remote host
-if test "$TERM" = xterm-kitty
-    alias ssh 'kitten ssh'
+# Kitty owns SSH integration. Only interactive logins opt into remote tmux;
+# `kitten ssh` bypasses persistence, `command ssh` bypasses both layers.
+if test "$TERM" = xterm-kitty; and command -q kitten
+    function ssh --description 'Kitty SSH with remote session recovery'
+        if set -q KESSEL_NO_SSH_RESUME; or not isatty stdin; or not isatty stdout; or not test -r ~/Scripts/ssh-session.py
+            kitten ssh $argv
+            return $status
+        end
+        if set -q argv[1]; and contains -- (string replace -r '^.*@' '' -- "$argv[-1]") $KESSEL_SSH_PLAIN
+            kitten ssh $argv
+            return $status
+        end
+        python -I ~/Scripts/ssh-session.py auto $argv
+    end
+    function ssht --wraps ssh --description 'Kitty SSH with a named remote tmux session'
+        python -I ~/Scripts/ssh-session.py named $argv
+    end
 end
 
 abbr -a -g g git

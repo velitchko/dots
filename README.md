@@ -234,6 +234,14 @@ new terminal afterwards. No manual Fish configuration is required.
 **Super+Shift+B** opens btop. Other tools use native commands only: `vd`
 (tables), `lnav` (logs), `doggo` (DNS), `dust` (disk use), `watchexec` (watch files).
 
+### SSH and tmux
+
+In Kitty, `ssh -p 2222 user@machine` uses remote tmux when available and tries
+reattachment after recognized network drops. `ssht --session work -p 2222 user@machine`
+uses a name you can reopen from another window. `kitten ssh` skips tmux;
+`command ssh` runs plain OpenSSH. See [SSH recovery and tmux basics](docs/SSH.md)
+for prerequisites, opt-outs, limitations and the keys for detaching.
+
 ## Update
 
 ```sh
