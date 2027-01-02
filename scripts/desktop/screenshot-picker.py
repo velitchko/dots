@@ -81,6 +81,7 @@ class Picker:
             self.accent.parse(json.loads(theme.read_text())['accent'])
         except (OSError, ValueError, KeyError):
             pass
+        self.previews = {}
         self.views = []
         for monitor, rect in zip(monitors, rects):
             view = Gtk.Window()
@@ -100,13 +101,32 @@ class Picker:
             view.connect('button-press-event', self.pointer, rect)
             view.connect('button-release-event', self.pointer, rect)
             view.connect('destroy', lambda *_: Gtk.main_quit())
-            self.views.append(view)
+            self.views.append((view, rect))
             view.show_all()
             view.get_window().set_cursor(Gdk.Cursor.new_from_name(display, 'crosshair'))
 
-    def refresh(self):
-        for view in self.views:
-            view.queue_draw()
+    def refresh(self, previous=None):
+        if not (previous and self.drag):
+            # Entering/leaving drag mode also toggles all window guides.
+            for view, _ in self.views:
+                view.queue_draw()
+            return
+
+        # Only the swept strips, both outlines and the size label changed.
+        # Exclude the common interior even when the pointer crosses the anchor.
+        damage = cairo.Region()
+        for left, top, right, bottom in (previous, self.drag):
+            damage.union(cairo.RectangleInt(left-2, top-2, right-left+4, bottom-top+4))
+        a, t, u, v = previous
+        x, y, r, b = self.drag
+        x, y, r, b = max(a, x), max(t, y), min(u, r), min(v, b)
+        if r-x > 4 and b-y > 4:
+            damage.subtract(cairo.RectangleInt(x+2, y+2, r-x-4, b-y-4))
+        for view, rect in self.views:
+            local = damage.copy()
+            local.translate(-rect.x, -rect.y)
+            local.union(cairo.RectangleInt(rect.width//2 - 100, 10, 200, 36))
+            view.queue_draw_region(local)
 
     def key(self, view, event):
         key = Gdk.keyval_name(event.keyval)
@@ -129,7 +149,7 @@ class Picker:
             elif event.button == 1:
                 self.start = x, y
             return True
-        previous = self.drag or self.selected
+        previous, selected = self.drag, self.selected
         if self.start:
             a, b = self.start
             if max(abs(x-a), abs(y-b)) >= 3:
@@ -144,17 +164,31 @@ class Picker:
             self.start = None
             if self.result:
                 Gtk.main_quit()
-        if previous != (self.drag or self.selected):
-            self.refresh()
+        if previous != self.drag or selected != self.selected:
+            self.refresh(previous)
         return True
 
     def draw(self, view, cr, rect):
-        cr.translate(-rect.x, -rect.y)
-        cr.save()
-        cr.scale(1/self.sx, 1/self.sy)
-        cr.set_source_surface(self.frame, self.x*self.sx, self.y*self.sy)
+        # GTK uses a 2x buffer at 150%. Resample once, not on every redraw.
+        # The saved crop still comes from the untouched native frame.
+        scale = view.get_scale_factor()
+        if self.sx == self.sy == scale:
+            cr.scale(1/scale, 1/scale)
+            cr.set_source_surface(self.frame, (self.x-rect.x)*scale, (self.y-rect.y)*scale)
+            cr.scale(scale, scale)
+        else:
+            if view not in self.previews:
+                preview = cairo.ImageSurface(cairo.FORMAT_RGB24, rect.width*scale, rect.height*scale)
+                preview.set_device_scale(scale, scale)
+                ctx = cairo.Context(preview)
+                ctx.scale(1/self.sx, 1/self.sy)
+                ctx.set_source_surface(self.frame, (self.x-rect.x)*self.sx, (self.y-rect.y)*self.sy)
+                ctx.get_source().set_filter(cairo.FILTER_BILINEAR)
+                ctx.paint()
+                self.previews[view] = preview
+            cr.set_source_surface(self.previews[view])
         cr.paint()
-        cr.restore()
+        cr.translate(-rect.x, -rect.y)
         box = self.drag or self.selected
         cr.rectangle(rect.x, rect.y, rect.width, rect.height)
         if box:
@@ -187,7 +221,8 @@ class Picker:
         cr.fill()
         cr.set_source_rgb(1, 1, 1)
         cr.move_to(left, top)
-        cr.show_text(hint)
+        cr.text_path(hint)
+        cr.fill()
         return True
 
     def save(self, path):
