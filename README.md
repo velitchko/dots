@@ -152,6 +152,27 @@ In the launcher (`SUPER+R`):
 
 Enter copies the result. More languages: `translate.sh available`, then e.g. `translate.sh add en-fr`. If translating errors out, run `translate.sh repair` (fixes half-installed models) or `translate.sh add de-en` for a missing direction.
 
+## Calendar pill (Thunderbird)
+
+The pill reads Thunderbird's offline cache, not your calendar accounts directly. The names shipped in `Config.qml` are personal to this setup. Replace them with yours to choose which events appear in the calendar, next-event chip and reminders.
+
+1. In Thunderbird's **Calendar** tab, right-click each network calendar you want, open **Properties**, enable **Offline support** and let it sync. Local-only calendars use a separate database that the pill doesn't read.
+2. Edit `~/.config/quickshell/kessel/Config.qml`. Replace the existing `calendarNames` line with the display names from Thunderbird's calendar sidebar, for example:
+
+   ```qml
+   readonly property list<string> calendarNames: ["Work", "Personal"]
+   ```
+
+3. Save the file. If the island doesn't reload automatically, press `CTRL+SUPER+R`.
+
+To check the next seven days from a terminal, use the same names separated by commas (requires `python-dateutil`):
+
+```sh
+~/.config/hypr/scripts/calendar-events.sh --calendars "Work,Personal"
+```
+
+If you see **Not in Thunderbird's offline cache**, check the names first. Renaming or removing a calendar in Thunderbird doesn't update `calendarNames`. The same warning appears if offline support is off or the cache has no event records for that calendar.
+
 ## Daily use
 
 | Keys | Action |
